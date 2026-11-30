@@ -14,3 +14,27 @@ export type {
   SdkStatus,
   Shortcut
 } from './types.js'
+export {
+  createIntentClient,
+  INTENT_DIALOG_CLASS,
+  type IntentClient,
+  type IntentClientOptions,
+  type IntentRequestOptions,
+  type IntentStackClient
+} from './intents/client.js'
+export {
+  readIntentChannel,
+  serveIntents,
+  type IntentCaller,
+  type IntentChannel,
+  type IntentHandler,
+  type IntentHost,
+  type IntentRequestContext,
+  type ServeIntentsOptions
+} from './intents/service.js'
+export {
+  ERROR_CODES,
+  IntentError,
+  PROTOCOL_VERSION,
+  type IntentErrorCode
+} from './intents/protocol.js'
