@@ -1,3 +1,4 @@
+import { logMessage } from './debug.js'
 import {
   INTENT_METHOD,
   IntentError,
@@ -95,6 +96,7 @@ export function serveIntents(options: ServeIntentsOptions): IntentHost {
   let shownId: number | null = null
 
   const post = (message: Message): void => {
+    logMessage('host', 'sent', caller.origin, message)
     parent.postMessage(message, caller.origin)
   }
 
@@ -166,9 +168,13 @@ export function serveIntents(options: ServeIntentsOptions): IntentHost {
   }
 
   const onMessage = (event: MessageEvent): void => {
-    if (event.source !== parent || event.origin !== caller.origin) return
     if (!isMessage(event.data)) return
+    if (event.source !== parent || event.origin !== caller.origin) {
+      logMessage('host', 'ignored', event.origin, event.data)
+      return
+    }
     const message = event.data
+    logMessage('host', 'received', event.origin, message)
     if ('method' in message && message.method === INTENT_METHOD) {
       if ('id' in message) void run(message)
       return

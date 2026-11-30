@@ -32,6 +32,7 @@ export {
   type IntentRequestContext,
   type ServeIntentsOptions
 } from './intents/service.js'
+export { DEBUG_KEY } from './intents/debug.js'
 export {
   ERROR_CODES,
   IntentError,

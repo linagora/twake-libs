@@ -1,3 +1,4 @@
+import { logMessage } from './debug.js'
 import {
   INTENT_METHOD,
   IntentError,
@@ -159,6 +160,7 @@ export function createIntentClient(options: IntentClientOptions): IntentClient {
   let isDisposed = false
 
   const post = (channel: Channel, message: Message): void => {
+    logMessage('client', 'sent', channel.origin, message)
     channel.iframe.contentWindow?.postMessage(message, channel.origin)
   }
 
@@ -271,8 +273,13 @@ export function createIntentClient(options: IntentClientOptions): IntentClient {
         event.source === candidate.iframe.contentWindow &&
         event.origin === candidate.origin
     )
-    if (!channel || !isMessage(event.data)) return
+    if (!isMessage(event.data)) return
+    if (!channel) {
+      logMessage('client', 'ignored', event.origin, event.data)
+      return
+    }
     const message = event.data
+    logMessage('client', 'received', event.origin, message)
     if (isResponse(message)) {
       const pending = channel.pending.get(message.id)
       if (!pending) return

@@ -24,3 +24,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (proof of concept of intents V2), to be confirmed by Théo Poizat
 - Why: the design left the codes and the params open; Drive's UPLOAD has no screen but takes longer than 30s for large files, and Mail shows its progress.
 - Scope: `src/intents/protocol.ts`.
+
+## 2026-11-30, [Tech] Intents V2 logs behind a localStorage key
+
+- Decision: the client and the host of intents V2 log each message sent, received or ignored with `console.debug` when `localStorage['twake-sdk:debug']` is `'true'`, read at each message; nothing is logged otherwise.
+- Decided by: Théo Poizat, 2026-11-30, to follow the postMessage traffic while testing on the devbox
+- Why: the DevTools do not show postMessage traffic, and the two halves run in different origins.
+- Scope: `src/intents/debug.ts`.

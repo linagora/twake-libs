@@ -122,6 +122,10 @@ serveIntents({
 - `request.progress(data)` reaches the caller's `onProgress` and resets its timeout; `request.resize({ width, height })` sizes the dialog.
 - Escape pressed in the host cancels the request on screen (the keys of the frame never reach the client page), unless a dialog of the app already handled it (`preventDefault` or `stopPropagation`).
 
+### Debugging
+
+`localStorage.setItem('twake-sdk:debug', 'true')` logs each message with `console.debug` (Verbose level in Chrome), on both sides: in the caller page as `[twake-sdk intents client]` and in the frame as `[twake-sdk intents host]` (pick the frame in the context menu of the console, or turn it on in the service app's own tab, the storage being per origin). `→` sent, `←` received, `✗` ignored (wrong origin or window). The key is read at each message: no reload needed.
+
 ### Protocol
 
 JSON-RPC 2.0 objects over `window.postMessage`, each side checking the other's origin and window. One method, `intent`, with `{ action, type, data }` params. Notifications: `ready` (`{ version }`), `show`, `resize`, `progress` and `closed` (`pagehide`) from the host, `cancel` from the client; all but `ready` and `closed` carry the request `id` in their params. Error codes: `-32000` failed, `-32001` cancelled, `-32002` busy, `-32601` no handler.
