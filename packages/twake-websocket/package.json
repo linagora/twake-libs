@@ -17,6 +17,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/component/index.d.ts",
+      "import": "./dist/component/index.js"
     }
   },
   "main": "dist/index.js",

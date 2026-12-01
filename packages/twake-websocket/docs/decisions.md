@@ -24,3 +24,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-11-25, [linagora/twake-ui#274](https://github.com/linagora/twake-ui/issues/274)
 - Why: Node refuses an ES module import without its extension, so each app had to list the package among the dependencies its tests transform.
 - Scope: the build output of the package.
+
+## 2026-12-01, [Architecture] The snackbars load from their own entry point
+
+- Decision: the connection snackbars are exported from `@linagora/twake-websocket/components`, not from the package root, so `import('@linagora/twake-websocket')` never loads `@linagora/twake-mui` or `twake-i18n`.
+- Decided by: agent ([linagora/twake-libs#31](https://github.com/linagora/twake-libs/pull/31), after a [CodeRabbit review comment](https://github.com/linagora/twake-libs/pull/31#discussion_r4742398720)), to be confirmed by zatteo
+- Why: an optional peer dependency imported from the root fails the import of every app that leaves it out, which breaks the two entries above on optional peers and on loading in Node.
+- Scope: the public entry points of the package.

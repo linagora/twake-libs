@@ -50,6 +50,25 @@ function MyComponent() {
 }
 ```
 
+### Connection snackbars
+
+The snackbars live in their own entry point, so the main one loads without `@linagora/twake-mui` and `twake-i18n`. Install both to use them.
+
+```tsx
+import { WebSocketErrorSnackbar } from '@linagora/twake-websocket/components'
+
+function ConnectionError({ error, clearError }) {
+  const { t } = useI18n()
+  return (
+    <WebSocketErrorSnackbar
+      error={error}
+      onClose={clearError}
+      formatMessage={() => t('websocket.error')}
+    />
+  )
+}
+```
+
 ## API
 
 See the source `src/index.ts` for exported modules.
