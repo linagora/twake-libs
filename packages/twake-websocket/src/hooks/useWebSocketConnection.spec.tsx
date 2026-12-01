@@ -89,6 +89,49 @@ describe('useWebSocketConnection', () => {
     expect(mockEstablish).toHaveBeenCalledTimes(2)
   })
 
+  // An attempt that opens its socket only when the test says so
+  const pendingAttempt = (): (() => void) => {
+    let finish: () => void = () => {}
+    mockEstablish.mockImplementationOnce(
+      (_url, _api, socketCallbacks, _socketRef, setOpen, signal) => {
+        callbacks = socketCallbacks
+        setIsSocketOpen = setOpen
+        return new Promise(resolve => {
+          finish = (): void => {
+            // Like the real helper: an aborted attempt drops its socket
+            if (!signal?.aborted) setOpen(true)
+            resolve()
+          }
+        })
+      }
+    )
+    return () => act(() => finish())
+  }
+
+  it('lets a pending attempt finish when the tab becomes visible', async () => {
+    const finishAttempt = pendingAttempt()
+    const { result } = renderConnection()
+    await act(async () => {})
+
+    act(() => {
+      setVisibility('visible')
+    })
+    finishAttempt()
+    expect(result.current.isOpen).toBe(true)
+  })
+
+  it('lets a pending attempt finish when the browser goes online', async () => {
+    const finishAttempt = pendingAttempt()
+    const { result } = renderConnection()
+    await act(async () => {})
+
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+    finishAttempt()
+    expect(result.current.isOpen).toBe(true)
+  })
+
   it('does not reconnect a visible tab whose socket is open', async () => {
     renderConnection()
     await act(async () => {})
