@@ -209,5 +209,31 @@ describe('useWebSocketConnection', () => {
         expect.stringContaining('(attempt 1/10)')
       )
     })
+
+    it('retries a pending attempt that fails after an offline/online cycle', async () => {
+      vi.spyOn(console, 'info').mockImplementation(() => {})
+      let failAttempt: () => void = () => {}
+      // Like the real helper: a failed ticket request resolves, it never throws
+      mockEstablish.mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            failAttempt = (): void => resolve()
+          })
+      )
+      renderConnection()
+      await act(async () => {})
+
+      // Offline clears the connection timeout; online leaves the attempt running
+      act(() => {
+        window.dispatchEvent(new Event('offline'))
+        window.dispatchEvent(new Event('online'))
+      })
+      await act(async () => {
+        failAttempt()
+        // Past the first retry, before the 10 s connection timeout
+        await vi.advanceTimersByTimeAsync(2_000)
+      })
+      expect(mockEstablish).toHaveBeenCalledTimes(2)
+    })
   })
 })

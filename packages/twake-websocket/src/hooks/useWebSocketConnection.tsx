@@ -228,6 +228,19 @@ export function useWebSocketConnection({
       } finally {
         isConnectingRef.current = false
         setWebSocketConnecting(false)
+        // The helper swallows its errors, so a failed attempt relies on the
+        // connect timeout to retry. Going offline cleared it: retry here.
+        const hasNoRetryPending =
+          connectTimeoutRef.current === null &&
+          reconnectTimeoutRef.current === null
+        if (
+          !abortController.signal.aborted &&
+          !isOpenRef.current &&
+          hasNoRetryPending &&
+          navigator.onLine
+        ) {
+          scheduleReconnect()
+        }
       }
     }
 
