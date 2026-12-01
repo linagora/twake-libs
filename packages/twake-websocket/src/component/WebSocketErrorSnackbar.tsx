@@ -41,19 +41,22 @@ export function WebSocketErrorSnackbar({
   showDelayMs = DEFAULT_ERROR_SHOW_DELAY_MS
 }: WebSocketErrorSnackbarProps): React.JSX.Element | null {
   const isVisible = useIsDocumentVisible()
-  const [shownError, setShownError] = useState<Event | null>(null)
+  const [isDue, setIsDue] = useState(false)
+  // Each failed retry brings a new error object: the delay runs from the
+  // first one, so repeated failures neither postpone nor hide the snackbar.
+  const hasError = error !== null
 
   useEffect(() => {
-    setShownError(null)
-    if (!error || !isVisible) return
-    const timeout = setTimeout(() => setShownError(error), showDelayMs)
+    setIsDue(false)
+    if (!hasError || !isVisible) return
+    const timeout = setTimeout(() => setIsDue(true), showDelayMs)
     return (): void => clearTimeout(timeout)
-  }, [error, isVisible, showDelayMs])
+  }, [hasError, isVisible, showDelayMs])
 
-  if (!shownError) return null
+  if (!error || !isDue) return null
   return (
     <WebSocketStatusSnackbar
-      message={formatMessage(shownError)}
+      message={formatMessage(error)}
       severity="error"
       onClose={onClose}
     />

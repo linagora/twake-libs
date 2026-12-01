@@ -49,6 +49,24 @@ describe('WebSocketErrorSnackbar', () => {
     expect(screen.queryByText(MESSAGE)).toBeTruthy()
   })
 
+  it('counts the delay from the first of repeated errors', () => {
+    const { rerender } = render(snackbar(new Event('error')))
+    act(() => {
+      vi.advanceTimersByTime(DELAY - 1)
+    })
+    // A failed retry reports a new error object
+    rerender(snackbar(new Event('error')))
+
+    act(() => {
+      vi.advanceTimersByTime(1)
+    })
+    expect(screen.queryByText(MESSAGE)).toBeTruthy()
+
+    // A later failure leaves the shown snackbar in place
+    rerender(snackbar(new Event('error')))
+    expect(screen.queryByText(MESSAGE)).toBeTruthy()
+  })
+
   it('never shows an error cleared within the delay', () => {
     const { rerender } = render(snackbar(new Event('error')))
     act(() => {
