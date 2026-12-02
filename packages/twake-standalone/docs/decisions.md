@@ -31,3 +31,17 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Théo Poizat, Claude Code session, 2026-11-30
 - Why: a shadow tree cannot declare a font, and a host that forgets Inter would show the bar in the font of the system. Files next to the script, not inside it, so a page only fetches the subsets it shows.
 - Scope: the build (`umd` format, `static/font/`) and the deployment: the whole `dist` folder is served, not the script alone.
+
+## 2026-12-02, [Architecture] The API is the element and `createSdk`, not `window.TwakeBar`
+
+- Decision: the script keeps its API, the `<twake-bar>` element and `Twake.createSdk`, and does not add the `window.TwakeBar` object (`mount`, `setCredentials`, `unmount`, `setLocale`, `setTheme`) that [ADR 052](https://github.com/linagora/twake-workplace-private/pull/1438) described. The ADR is amended to describe this API.
+- Decided by: Théo Poizat, Claude Code session, 2026-12-02
+- Why: the element covers each entry point of `window.TwakeBar`, and an object over it would be logic of this package (decision of 2026-11-30, "A package without logic of its own").
+- Scope: the API of the script and ADR 052.
+
+## 2026-12-02, [Architecture] The `sdk` property of `<twake-bar>` is write only
+
+- Decision: the host gives the client to the `sdk` property of the element, which keeps it in a private field and has no getter.
+- Decided by: agent (Claude Code session, 2026-12-02), to be confirmed by Théo Poizat
+- Why: the element is in the page, so a getter gave the client, and its authenticated fetch, to every script of the page, as a client on `window` would (decision of 2026-11-30, "The client is returned to the host, never kept on `window`").
+- Scope: `TwakeBarElement.tsx`.

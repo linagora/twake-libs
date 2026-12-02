@@ -47,7 +47,7 @@ The host owns the SSO. It creates the client with the user's id token and gives 
 ### `<twake-bar>`
 
 - Attributes: `app-slug`, `app-name`, `app-icon`, `app-text-icon`, `locale` (default `en`), `theme` (`light` or `dark`, default the theme of the device). The bar follows their changes.
-- Properties: `sdk` (without one the bar is off the platform), `fallback` (`helpLink`, `apps`, `user`) and `helpItems`, as the props of [`TwakeBar`](../twake-bar/README.md).
+- Properties: `sdk` (write only; without one the bar is off the platform), `fallback` (`helpLink`, `apps`, `user`) and `helpItems`, as the props of [`TwakeBar`](../twake-bar/README.md).
 - Event: `logout`, when the user logs out from the bar. The host ends its SSO session.
 - Slots: `left` (replaces the home button and the title), `center`, `search`, `right`.
 

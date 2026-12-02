@@ -77,7 +77,7 @@ export class TwakeBarElement extends HTMLElement {
   private cache: EmotionCache | null = null
   private readonly theme: typeof theme
   private root: Root | null = null
-  private currentSdk: Sdk | null = null
+  #sdk: Sdk | null = null
   private currentFallback: TwakeBarFallback | undefined
   private currentHelpItems: TwakeBarHelpItem[] | undefined
 
@@ -92,11 +92,10 @@ export class TwakeBarElement extends HTMLElement {
     this.theme = themeWithPortalsIn(this.portals)
   }
 
-  get sdk(): Sdk | null {
-    return this.currentSdk
-  }
+  // Write only, in a private field: the element is in the page, and a script
+  // reading the client back would get an authenticated fetch
   set sdk(sdk: Sdk | null) {
-    this.currentSdk = sdk
+    this.#sdk = sdk
     this.update()
   }
 
@@ -186,8 +185,8 @@ export class TwakeBarElement extends HTMLElement {
           storageManager={null}
         >
           <I18n lang={this.getAttribute('locale') ?? 'en'} dictRequire={noDict}>
-            {this.currentSdk ? (
-              <SdkProvider client={this.currentSdk}>{bar}</SdkProvider>
+            {this.#sdk ? (
+              <SdkProvider client={this.#sdk}>{bar}</SdkProvider>
             ) : (
               bar
             )}
