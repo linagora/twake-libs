@@ -15,7 +15,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 - Decision: `Twake.createSdk` returns the client to its caller, and the host gives it to the bar through the `sdk` property of `<twake-bar>`, like `<SdkProvider client={sdk}>`. The script keeps no client in a global.
 - Decided by: agent (Claude Code session, 2026-11-30), to be confirmed by Théo Poizat
-- Why: one client for the bar and the host means one token exchange and one cache, and a client on `window` would give an authenticated fetch to every script of the page ([ADR 052](https://github.com/linagora/twake-workplace-private/pull/1438), "On security").
+- Why: one client for the bar and the host means one token exchange and one cache, and a client on `window` would give an authenticated fetch to every script of the page ([ADR 052](https://github.com/linagora/twake-adr/blob/main/adrs/adr-052.md), "On security").
 - Scope: the API of the script.
 
 ## 2026-11-30, [Tech] The bar renders in a shadow tree
@@ -34,7 +34,7 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 
 ## 2026-12-02, [Architecture] The API is the element and `createSdk`, not `window.TwakeBar`
 
-- Decision: the script keeps its API, the `<twake-bar>` element and `Twake.createSdk`, and does not add the `window.TwakeBar` object (`mount`, `setCredentials`, `unmount`, `setLocale`, `setTheme`) that [ADR 052](https://github.com/linagora/twake-workplace-private/pull/1438) described. The ADR is amended to describe this API.
+- Decision: the script keeps its API, the `<twake-bar>` element and `Twake.createSdk`, and does not add the `window.TwakeBar` object (`mount`, `setCredentials`, `unmount`, `setLocale`, `setTheme`) that [ADR 052](https://github.com/linagora/twake-adr/blob/main/adrs/adr-052.md) described. The ADR is amended to describe this API.
 - Decided by: Théo Poizat, Claude Code session, 2026-12-02
 - Why: the element covers each entry point of `window.TwakeBar`, and an object over it would be logic of this package (decision of 2026-11-30, "A package without logic of its own").
 - Scope: the API of the script and ADR 052.

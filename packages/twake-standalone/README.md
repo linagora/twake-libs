@@ -2,7 +2,7 @@
 
 Twake libs for hosts without a bundler (Flutter, external apps): one script with the `<twake-bar>` element of `@linagora/twake-bar` and the client of `@linagora/twake-sdk`. React, twake-mui and every other dependency are inside the script.
 
-This is a proof of concept of [ADR 052, Standalone top bar](https://github.com/linagora/twake-workplace-private/pull/1438).
+This is a proof of concept of [ADR 052, Standalone top bar](https://github.com/linagora/twake-adr/blob/main/adrs/adr-052.md).
 
 ## Usage
 
