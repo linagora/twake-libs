@@ -7,7 +7,7 @@ import {
   MenuItem,
   MenuList
 } from '@linagora/twake-mui'
-import type { Sdk } from '@linagora/twake-sdk'
+import type { Flags, Sdk } from '@linagora/twake-sdk'
 import { useI18n } from 'twake-i18n'
 
 import { BarMenu } from './BarMenu.js'
@@ -34,7 +34,11 @@ const asLink = (value: unknown): string | null =>
 
 // An object: `useSdkData` takes a null as still loading
 const loadHelpLink = async (sdk: Sdk): Promise<{ href: string | null }> => {
-  const [flags, context] = await Promise.all([sdk.getFlags(), sdk.getContext()])
+  const [flags, context] = await Promise.all([
+    // Without the flags, the help link of the context still shows
+    sdk.getFlags().catch((): Flags => ({})),
+    sdk.getContext()
+  ])
   return {
     href: asLink(getFlag(flags, HELP_URL_FLAG)) ?? asLink(context.help_link)
   }

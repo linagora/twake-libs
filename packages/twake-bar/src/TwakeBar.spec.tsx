@@ -115,6 +115,17 @@ describe('TwakeBar', () => {
     )
   })
 
+  it('keeps the help link of the context when the flags fail', async () => {
+    const sdk = makeSdk({ context: { help_link: 'https://help.example' } })
+    vi.spyOn(sdk, 'getFlags').mockRejectedValue(new Error('flags'))
+    renderBar(sdk)
+
+    expect(await screen.findByRole('link', { name: 'Help' })).toHaveAttribute(
+      'href',
+      'https://help.example'
+    )
+  })
+
   describe('help of the host', () => {
     const SUPPORT = {
       label: 'Get help or report a bug',
