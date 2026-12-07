@@ -11,6 +11,7 @@ import type { Sdk } from '@linagora/twake-sdk'
 import { useI18n } from 'twake-i18n'
 
 import { BarMenu } from './BarMenu.js'
+import { getFlag } from './helpers.js'
 import { useBarLocales } from './useBarLocales.js'
 import { useSdkData } from './useSdkData.js'
 
@@ -34,7 +35,9 @@ const asLink = (value: unknown): string | null =>
 // An object: `useSdkData` takes a null as still loading
 const loadHelpLink = async (sdk: Sdk): Promise<{ href: string | null }> => {
   const [flags, context] = await Promise.all([sdk.getFlags(), sdk.getContext()])
-  return { href: asLink(flags[HELP_URL_FLAG]) ?? asLink(context.help_link) }
+  return {
+    href: asLink(getFlag(flags, HELP_URL_FLAG)) ?? asLink(context.help_link)
+  }
 }
 
 const HelpIcon = (): React.ReactElement => (

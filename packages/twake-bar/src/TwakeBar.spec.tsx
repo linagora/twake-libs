@@ -101,6 +101,20 @@ describe('TwakeBar', () => {
     )
   })
 
+  it('reads the `cozy.help.url` flag nested in an object', async () => {
+    renderBar(
+      makeSdk({
+        context: { help_link: 'https://help.example' },
+        flags: { 'cozy.help': { url: 'https://flag.example' } }
+      })
+    )
+
+    expect(await screen.findByRole('link', { name: 'Help' })).toHaveAttribute(
+      'href',
+      'https://flag.example'
+    )
+  })
+
   describe('help of the host', () => {
     const SUPPORT = {
       label: 'Get help or report a bug',
