@@ -87,6 +87,20 @@ describe('TwakeBar', () => {
     expect(onLogOut).toHaveBeenCalledTimes(1)
   })
 
+  it('takes the help link of the `cozy.help.url` flag over the context', async () => {
+    renderBar(
+      makeSdk({
+        context: { help_link: 'https://help.example' },
+        flags: { 'cozy.help.url': 'https://flag.example' }
+      })
+    )
+
+    expect(await screen.findByRole('link', { name: 'Help' })).toHaveAttribute(
+      'href',
+      'https://flag.example'
+    )
+  })
+
   describe('help of the host', () => {
     const SUPPORT = {
       label: 'Get help or report a bug',

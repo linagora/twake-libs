@@ -26,15 +26,15 @@ interface HelpItemBase {
 export type TwakeBarHelpItem = HelpItemBase &
   ({ href: string; onClick?: never } | { onClick: () => void; href?: never })
 
+const HELP_URL_FLAG = 'cozy.help.url'
+
+const asLink = (value: unknown): string | null =>
+  typeof value === 'string' && value !== '' ? value : null
+
 // An object: `useSdkData` takes a null as still loading
 const loadHelpLink = async (sdk: Sdk): Promise<{ href: string | null }> => {
-  const context = await sdk.getContext()
-  return {
-    href:
-      typeof context.help_link === 'string' && context.help_link !== ''
-        ? context.help_link
-        : null
-  }
+  const [flags, context] = await Promise.all([sdk.getFlags(), sdk.getContext()])
+  return { href: asLink(flags[HELP_URL_FLAG]) ?? asLink(context.help_link) }
 }
 
 const HelpIcon = (): React.ReactElement => (
@@ -123,7 +123,10 @@ export const HelpMenu = ({
   )
 }
 
-/** The help of the platform (`help_link` of its context) with the host's */
+/**
+ * The help of the platform (the `cozy.help.url` flag, else `help_link` of its
+ * context) with the host's
+ */
 export const HelpLink = ({
   items
 }: {
