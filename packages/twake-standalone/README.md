@@ -77,7 +77,7 @@ Then open <http://localhost:4174/demo/>: a page without React, with hostile styl
 
 - `fallback.userMenu` and `showEmailDomainChip` of `TwakeBar` are not exposed.
 - No TypeScript types for `window.Twake` and the element.
-- The script is 593 kB (176 kB gzipped), plus about 25 kB for each font file the page needs (3 for a Latin page).
+- The script is 594 kB (176 kB gzipped), plus about 25 kB for each font file the page needs (3 for a Latin page).
 - The script is a UMD bundle: on a page with an AMD loader (`define.amd`) it registers as a module instead of running.
 - A release of `@linagora/twake-bar` or `@linagora/twake-sdk` does not release this package: its script only changes when it is built again.
 - Properties set before the script has loaded are not picked up: wait for `customElements.whenDefined('twake-bar')`.
