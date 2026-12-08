@@ -19,6 +19,7 @@ export {
   PATH_MESSAGE,
   PIP_MESSAGE,
   READY_MESSAGE,
+  SCROLL_MESSAGE,
   UPLOAD_DONE_MESSAGE,
   UPLOAD_MESSAGE,
   badgesMessage,
@@ -41,6 +42,7 @@ export {
   pathMessage,
   pipMessage,
   readyMessage,
+  scrollMessage,
   uploadDoneMessage,
   uploadMessage,
   type AppMessage,
@@ -62,6 +64,7 @@ export {
   type PathMessage,
   type PipMessage,
   type ReadyMessage,
+  type ScrollMessage,
   type UploadDoneMessage,
   type UploadMessage
 } from './messages.js'

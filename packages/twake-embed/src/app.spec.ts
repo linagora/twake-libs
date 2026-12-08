@@ -160,6 +160,56 @@ describe('connectToTwakeSpace', () => {
     space?.disconnect()
   })
 
+  it('reports a change of scroll only, and a scrolled content again to a host that greets later', () => {
+    const parent = fakeParent()
+    const space = connect(parent)
+    const scroll = (scrolled: boolean): unknown[] => [
+      { type: 'twake-embed:scroll', scrolled },
+      HOST
+    ]
+
+    space?.reportScroll(true)
+    expect(posted(parent)).toEqual([])
+
+    fromHost(parent, hello)
+    expect(posted(parent)).toContainEqual(scroll(true))
+
+    space?.reportScroll(true)
+    space?.reportScroll(false)
+    expect(
+      posted(parent).filter(
+        ([data]) => (data as { type: string }).type === 'twake-embed:scroll'
+      )
+    ).toEqual([scroll(true), scroll(false)])
+    space?.disconnect()
+  })
+
+  it('watches the scroll of an element', () => {
+    const parent = fakeParent()
+    const space = connect(parent)
+    fromHost(parent, hello)
+    const list = document.createElement('div')
+
+    const stop = space?.watchScroll(list)
+    list.scrollTop = 120
+    list.dispatchEvent(new Event('scroll'))
+    list.scrollTop = 0
+    list.dispatchEvent(new Event('scroll'))
+    stop?.()
+    list.scrollTop = 40
+    list.dispatchEvent(new Event('scroll'))
+
+    expect(
+      posted(parent).filter(
+        ([data]) => (data as { type: string }).type === 'twake-embed:scroll'
+      )
+    ).toEqual([
+      [{ type: 'twake-embed:scroll', scrolled: true }, HOST],
+      [{ type: 'twake-embed:scroll', scrolled: false }, HOST]
+    ])
+    space?.disconnect()
+  })
+
   it('reports the metadata, and the last ones again to a host that greets later', () => {
     const parent = fakeParent()
     const space = connect(parent)

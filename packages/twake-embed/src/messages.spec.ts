@@ -57,6 +57,15 @@ describe('parseAppMessage', () => {
     ).toBeNull()
   })
 
+  it("reads whether the app's content left its top", () => {
+    expect(
+      parseAppMessage({ type: 'twake-embed:scroll', scrolled: true })
+    ).toEqual({ type: 'twake-embed:scroll', scrolled: true })
+    expect(
+      parseAppMessage({ type: 'twake-embed:scroll', scrolled: 1 })
+    ).toBeNull()
+  })
+
   it('reads a call to open in the window of TwakeSpace, http(s) only', () => {
     expect(
       parseAppMessage({

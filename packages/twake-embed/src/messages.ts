@@ -18,6 +18,7 @@ export const NOTIFICATION_CLOSE_MESSAGE = 'twake-embed:notification-close'
 export const PIP_MESSAGE = 'twake-embed:pip'
 export const UPLOAD_MESSAGE = 'twake-embed:upload'
 export const UPLOAD_DONE_MESSAGE = 'twake-embed:upload-done'
+export const SCROLL_MESSAGE = 'twake-embed:scroll'
 
 /**
  * The URL of the frame changed. `replace` is true when the app replaced its
@@ -61,6 +62,16 @@ export interface OverlayRegionMessage {
 export interface FillPageMessage {
   type: typeof FILL_PAGE_MESSAGE
   fill: boolean
+}
+
+/**
+ * The app's content left its top, or came back to it. On a phone TwakeSpace
+ * folds its header to one line while `scrolled` is true, as on its own pages:
+ * the app scrolls in its frame, where TwakeSpace cannot see it.
+ */
+export interface ScrollMessage {
+  type: typeof SCROLL_MESSAGE
+  scrolled: boolean
 }
 
 /** What the app counts for one of its resources: unread mail, notifications */
@@ -186,6 +197,7 @@ export type AppMessage =
   | LoginRequiredMessage
   | OverlayRegionMessage
   | FillPageMessage
+  | ScrollMessage
   | BadgesMessage
   | MetadataMessage
   | NotificationMessage
@@ -235,6 +247,10 @@ export function overlayRegionMessage(
 
 export function fillPageMessage(fill: boolean): FillPageMessage {
   return { type: FILL_PAGE_MESSAGE, fill }
+}
+
+export function scrollMessage(scrolled: boolean): ScrollMessage {
+  return { type: SCROLL_MESSAGE, scrolled }
 }
 
 export function badgesMessage(badges: readonly Badge[]): BadgesMessage {
@@ -484,6 +500,10 @@ export function parseAppMessage(data: unknown): AppMessage | null {
     }
     case FILL_PAGE_MESSAGE:
       return typeof data.fill === 'boolean' ? fillPageMessage(data.fill) : null
+    case SCROLL_MESSAGE:
+      return typeof data.scrolled === 'boolean'
+        ? scrollMessage(data.scrolled)
+        : null
     case BADGES_MESSAGE: {
       const badges = parseBadges(data.badges)
       return badges === null ? null : badgesMessage(badges)

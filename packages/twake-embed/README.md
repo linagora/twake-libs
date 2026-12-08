@@ -102,6 +102,22 @@ Two ways to grow, not to be confused:
   if (canGoFullscreen()) await requestFullscreen(player)
   ```
 
+The scroll: on a phone TwakeSpace folds its header to one line once its page
+scrolls, and the app scrolls in its frame, where TwakeSpace cannot see it. The
+app reports whether its content left its top, from the element it scrolls in
+(or the window), and TwakeSpace folds its header the same way:
+
+```ts
+const stopWatching = space?.watchScroll(timeline)
+```
+
+An app whose scroll the element does not tell (a list that starts at its
+bottom, as a conversation) reports it itself, on a change:
+
+```ts
+space?.reportScroll(true)
+```
+
 The call window: an app that holds a link to a call (a Meet room in an event,
 in a message) asks TwakeSpace to open it in its own call window, floating
 over its page, instead of a new tab. TwakeSpace opens the rooms of its Meet

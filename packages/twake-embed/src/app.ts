@@ -27,6 +27,7 @@ import {
   pathMessage,
   pipMessage,
   readyMessage,
+  scrollMessage,
   uploadDoneMessage,
   type AppMessage,
   type Badge,
@@ -98,6 +99,17 @@ export interface TwakeSpaceConnection {
    * apps TwakeSpace allows it to get it. Not the browser's full screen.
    */
   fillPage: (fill: boolean) => void
+  /**
+   * Whether the app's content left its top: on a phone TwakeSpace folds its
+   * header to one line while it has. Sent on a change only, and again to a
+   * host that greets the frame later.
+   */
+  reportScroll: (scrolled: boolean) => void
+  /**
+   * Reports the scroll of `target` from now on: the element the app's content
+   * scrolls in, or the window. The returned function stops it.
+   */
+  watchScroll: (target: Element | Window) => () => void
   /**
    * The counts of the app for every resource it knows, shown on the tabs of
    * TwakeSpace: each call replaces the previous counts. The last ones are
@@ -205,6 +217,12 @@ export function connectToTwakeSpace(
   // Sent again to a host learnt later: the app reports them on change only
   let badges: readonly Badge[] | null = null
   let metadata: readonly Metadata[] | null = null
+  let scrolled = false
+  const reportScroll = (next: boolean): void => {
+    if (next === scrolled) return
+    scrolled = next
+    post(scrollMessage(next))
+  }
 
   let uploader: UploadHandler | null = null
   let handlers: HistoryHandlers | null = null
@@ -238,6 +256,7 @@ export function connectToTwakeSpace(
       reportCurrent(true)
       if (badges !== null) post(badgesMessage(badges))
       if (metadata !== null) post(metadataMessage(metadata))
+      if (scrolled) post(scrollMessage(true))
     }
     if (message.type === 'twake-embed:hello') return
     if (message.type === 'twake-embed:upload') {
@@ -323,6 +342,19 @@ export function connectToTwakeSpace(
     },
     fillPage: (fill): void => {
       post(fillPageMessage(fill))
+    },
+    reportScroll,
+    watchScroll: (target): (() => void) => {
+      const onScroll = (): void => {
+        reportScroll(
+          ('scrollY' in target ? target.scrollY : target.scrollTop) > 0
+        )
+      }
+      target.addEventListener('scroll', onScroll, { passive: true })
+      onScroll()
+      return (): void => {
+        target.removeEventListener('scroll', onScroll)
+      }
     },
     reportBadges: (next): void => {
       badges = next
