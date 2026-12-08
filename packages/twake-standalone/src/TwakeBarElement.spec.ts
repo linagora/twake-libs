@@ -38,16 +38,15 @@ describe('<twake-bar>', () => {
     const bar = makeBar()
     const waiting: SdkStatus = 'waiting'
     const stopListening = (): void => undefined
-    const sdk = {
+    bar.sdk = {
       status: waiting,
       onStatusChange: (): (() => void) => stopListening
     } as unknown as Sdk
-    bar.sdk = sdk
 
     await vi.waitFor(() => expect(header(bar)?.dataset.status).toBe('waiting'))
-    // The client cannot be read back from the page
+    // The element hands nothing back: no getter, no readable field
     expect((bar as unknown as Record<string, unknown>).sdk).toBe(undefined)
-    expect(Object.values(bar)).not.toContain(sdk)
+    expect(Object.keys(bar)).toEqual([])
   })
 
   it('renders again when it comes back in the page', async () => {

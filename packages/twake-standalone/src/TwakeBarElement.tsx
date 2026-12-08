@@ -71,79 +71,80 @@ export class TwakeBarElement extends HTMLElement {
     'theme'
   ]
 
-  private readonly wrapper = document.createElement('div')
-  private readonly mount = document.createElement('div')
-  private readonly portals = document.createElement('div')
-  private cache: EmotionCache | null = null
-  private readonly theme: typeof theme
-  private root: Root | null = null
+  readonly #wrapper = document.createElement('div')
+  readonly #mount = document.createElement('div')
+  readonly #portals = document.createElement('div')
+  #cache: EmotionCache | null = null
+  readonly #theme: typeof theme
+  #root: Root | null = null
   #sdk: Sdk | null = null
-  private currentFallback: TwakeBarFallback | undefined
-  private currentHelpItems: TwakeBarHelpItem[] | undefined
+  #fallback: TwakeBarFallback | undefined
+  #helpItems: TwakeBarHelpItem[] | undefined
 
   constructor() {
     super()
     const shadow = this.attachShadow({ mode: 'open' })
     const style = document.createElement('style')
     style.textContent = STYLES
-    this.wrapper.className = 'root'
-    this.wrapper.append(this.mount, this.portals)
-    shadow.append(style, this.wrapper)
-    this.theme = themeWithPortalsIn(this.portals)
+    this.#wrapper.className = 'root'
+    this.#wrapper.append(this.#mount, this.#portals)
+    shadow.append(style, this.#wrapper)
+    this.#theme = themeWithPortalsIn(this.#portals)
   }
 
-  // Write only, in a private field: the element is in the page, and a script
-  // reading the client back would get an authenticated fetch
+  // Write only, and every field is private at run time: a getter, or a field a
+  // script can read, would hand the client over to whoever finds the element.
+  // Not a boundary: a script of the page can still wrap `fetch`
   set sdk(sdk: Sdk | null) {
     this.#sdk = sdk
-    this.update()
+    this.#update()
   }
 
   /** What the bar shows off the platform: `helpLink`, `apps`, `user` */
   get fallback(): TwakeBarFallback | undefined {
-    return this.currentFallback
+    return this.#fallback
   }
   set fallback(fallback: TwakeBarFallback | undefined) {
-    this.currentFallback = fallback
-    this.update()
+    this.#fallback = fallback
+    this.#update()
   }
 
   get helpItems(): TwakeBarHelpItem[] | undefined {
-    return this.currentHelpItems
+    return this.#helpItems
   }
   set helpItems(helpItems: TwakeBarHelpItem[] | undefined) {
-    this.currentHelpItems = helpItems
-    this.update()
+    this.#helpItems = helpItems
+    this.#update()
   }
 
   connectedCallback(): void {
     // A cache for each time in the page: emotion adds its rules to the sheet
     // of its <style>, and a <style> taken out of the page loses that sheet
-    this.cache = createCache({
+    this.#cache = createCache({
       key: 'twake-bar',
       container: this.shadowRoot ?? undefined
     })
-    this.root = createRoot(this.mount)
-    this.update()
+    this.#root = createRoot(this.#mount)
+    this.#update()
   }
 
   disconnectedCallback(): void {
-    this.root?.unmount()
-    this.root = null
-    this.cache?.sheet.flush()
-    this.cache = null
+    this.#root?.unmount()
+    this.#root = null
+    this.#cache?.sheet.flush()
+    this.#cache = null
   }
 
   attributeChangedCallback(): void {
-    this.update()
+    this.#update()
   }
 
-  private readonly handleLogOut = (): void => {
+  readonly #handleLogOut = (): void => {
     this.dispatchEvent(new Event('logout'))
   }
 
-  private update(): void {
-    if (!this.root || !this.cache) return
+  #update(): void {
+    if (!this.#root || !this.#cache) return
     const themeAttribute = this.getAttribute('theme')
     // Without a theme, the one of the device
     const mode =
@@ -158,9 +159,9 @@ export class TwakeBarElement extends HTMLElement {
           icon: this.getAttribute('app-icon') ?? '',
           textIcon: this.getAttribute('app-text-icon') ?? undefined
         }}
-        onLogOut={this.handleLogOut}
-        fallback={this.currentFallback}
-        helpItems={this.currentHelpItems}
+        onLogOut={this.#handleLogOut}
+        fallback={this.#fallback}
+        helpItems={this.#helpItems}
         slots={{
           // The children of the element with a `slot` attribute
           left: this.querySelector(':scope > [slot="left"]') ? (
@@ -172,16 +173,16 @@ export class TwakeBarElement extends HTMLElement {
         }}
       />
     )
-    this.root.render(
-      <CacheProvider value={this.cache}>
+    this.#root.render(
+      <CacheProvider value={this.#cache}>
         {/* The color scheme goes on the wrapper and nowhere in the storage:
             the default, <html> and localStorage, belong to the host. `key`:
             MUI reads `defaultMode` once */}
         <ThemeProvider
           key={mode}
-          theme={this.theme}
+          theme={this.#theme}
           defaultMode={mode}
-          colorSchemeNode={this.wrapper}
+          colorSchemeNode={this.#wrapper}
           storageManager={null}
         >
           <I18n lang={this.getAttribute('locale') ?? 'en'} dictRequire={noDict}>

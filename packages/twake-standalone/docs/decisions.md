@@ -45,3 +45,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (Claude Code session, 2026-12-02), to be confirmed by Théo Poizat
 - Why: the element is in the page, so a getter gave the client, and its authenticated fetch, to every script of the page, as a client on `window` would (decision of 2026-11-30, "The client is returned to the host, never kept on `window`").
 - Scope: `TwakeBarElement.tsx`.
+
+## 2026-12-08, [Architecture] No isolation from the scripts of the page
+
+- Decision: the element keeps its state in private fields and gives no client back, so the client is not handed over by accident, but the script claims no isolation from a hostile script of the page. The shadow tree stays open.
+- Decided by: agent (Claude Code session, 2026-12-08), to be confirmed by Théo Poizat, after a [review comment](https://github.com/linagora/twake-libs/pull/99#discussion_r4772056103)
+- Why: the bar runs in the window of the host, so a script of the page can wrap `fetch` and read the token whatever the element hides. A closed shadow tree would not change that, and only another origin would, which [ADR 052](https://github.com/linagora/twake-adr/blob/main/adrs/adr-052.md) gave up with the iframe ("On security").
+- Scope: `TwakeBarElement.tsx` and the README.

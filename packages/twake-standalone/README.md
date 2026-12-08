@@ -42,7 +42,7 @@ The host owns the SSO. It creates the client with the user's id token and gives 
 </script>
 ```
 
-`Twake.createSdk` is `createSdk` of [`@linagora/twake-sdk`](../twake-sdk/README.md), unchanged. The client is returned to the host and kept nowhere else: do not put it on `window`, where any script of the page could use it.
+`Twake.createSdk` is `createSdk` of [`@linagora/twake-sdk`](../twake-sdk/README.md), unchanged. The client is returned to the host and kept nowhere else: do not put it on `window`, where any script of the page could use it. This keeps the client from being handed over by accident; it is not a boundary. The bar runs in the page of the host, so a script of that page can still reach the token, for example by wrapping `fetch`: load only scripts you trust.
 
 ### `<twake-bar>`
 
