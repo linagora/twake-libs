@@ -80,6 +80,11 @@ export class TwakeBarElement extends HTMLElement {
   #sdk: Sdk | null = null
   #fallback: TwakeBarFallback | undefined
   #helpItems: TwakeBarHelpItem[] | undefined
+  #hasLeft = false
+  // A child with `slot="left"` can come and go after the first render
+  readonly #children = new MutationObserver(() => {
+    if (this.#hasLeftChild() !== this.#hasLeft) this.#update()
+  })
 
   constructor() {
     super()
@@ -125,10 +130,16 @@ export class TwakeBarElement extends HTMLElement {
       container: this.shadowRoot ?? undefined
     })
     this.#root = createRoot(this.#mount)
+    this.#children.observe(this, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['slot']
+    })
     this.#update()
   }
 
   disconnectedCallback(): void {
+    this.#children.disconnect()
     this.#root?.unmount()
     this.#root = null
     this.#cache?.sheet.flush()
@@ -143,8 +154,13 @@ export class TwakeBarElement extends HTMLElement {
     this.dispatchEvent(new Event('logout'))
   }
 
+  #hasLeftChild(): boolean {
+    return this.querySelector(':scope > [slot="left"]') !== null
+  }
+
   #update(): void {
     if (!this.#root || !this.#cache) return
+    this.#hasLeft = this.#hasLeftChild()
     const themeAttribute = this.getAttribute('theme')
     // Without a theme, the one of the device
     const mode =
@@ -164,9 +180,7 @@ export class TwakeBarElement extends HTMLElement {
         helpItems={this.#helpItems}
         slots={{
           // The children of the element with a `slot` attribute
-          left: this.querySelector(':scope > [slot="left"]') ? (
-            <slot name="left" />
-          ) : undefined,
+          left: this.#hasLeft ? <slot name="left" /> : undefined,
           center: <slot name="center" />,
           search: <slot name="search" />,
           right: <slot name="right" />
