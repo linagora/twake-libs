@@ -22,7 +22,7 @@ The host owns the SSO. It creates the client with the user's id token and gives 
   <input slot="search" type="search" />
 </twake-bar>
 
-<script>
+<script type="module">
   const sdk = Twake.createSdk({
     platformURL: `https://${userinfo.workplaceFqdn}`,
     idToken: tokenSet.id_token
