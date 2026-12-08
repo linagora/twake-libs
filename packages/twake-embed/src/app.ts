@@ -107,7 +107,8 @@ export interface TwakeSpaceConnection {
   reportScroll: (scrolled: boolean) => void
   /**
    * Reports the scroll of `target` from now on: the element the app's content
-   * scrolls in, or the window. The returned function stops it.
+   * scrolls in, or the window for the page. The returned function stops it
+   * and reports the content back at its top, as `disconnect` does.
    */
   watchScroll: (target: Element | Window) => () => void
   /**
@@ -223,6 +224,7 @@ export function connectToTwakeSpace(
     scrolled = next
     post(scrollMessage(next))
   }
+  const watchers = new Set<() => void>()
 
   let uploader: UploadHandler | null = null
   let handlers: HistoryHandlers | null = null
@@ -352,9 +354,13 @@ export function connectToTwakeSpace(
       }
       target.addEventListener('scroll', onScroll, { passive: true })
       onScroll()
-      return (): void => {
+      const unwatch = (): void => {
         target.removeEventListener('scroll', onScroll)
+        watchers.delete(unwatch)
+        reportScroll(false)
       }
+      watchers.add(unwatch)
+      return unwatch
     },
     reportBadges: (next): void => {
       badges = next
@@ -383,6 +389,7 @@ export function connectToTwakeSpace(
     disconnect: (): void => {
       stop?.()
       stopGuard?.()
+      for (const unwatch of watchers) unwatch()
       window.removeEventListener('message', onMessage)
       origin = null
     }
