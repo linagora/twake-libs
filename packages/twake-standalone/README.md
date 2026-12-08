@@ -2,7 +2,7 @@
 
 Twake libs for hosts without a bundler (Flutter, external apps): one script with the `<twake-bar>` element of `@linagora/twake-bar` and the client of `@linagora/twake-sdk`. React, twake-mui and every other dependency are inside the script.
 
-This is a proof of concept of [ADR 052, Standalone top bar](https://github.com/linagora/twake-adr/blob/main/adrs/adr-052.md).
+It implements [ADR 052, Standalone top bar](https://github.com/linagora/twake-adr/blob/main/adrs/adr-052.md).
 
 ## Usage
 
@@ -73,7 +73,7 @@ python3 -m http.server 4174 -d packages/twake-standalone
 
 Then open <http://localhost:4174/demo/>: a page without React, with hostile styles and a fake client.
 
-## Limits of the proof of concept
+## Limits
 
 - `fallback.userMenu` and `showEmailDomainChip` of `TwakeBar` are not exposed.
 - No TypeScript types for `window.Twake` and the element.
