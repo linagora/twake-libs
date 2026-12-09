@@ -173,6 +173,8 @@ const flatten = <A extends object>(
 export function createSdk(options: SdkOptions): Sdk {
   const { platformURL, waitingTimeout = WAITING_TIMEOUT } = options
   let credentials: Credentials | null = null
+  // The token asked at creation is on its way
+  let starting = false
   // A token that arrives after a logout is dropped
   let logouts = 0
   let status: SdkStatus = 'waiting'
@@ -194,6 +196,16 @@ export function createSdk(options: SdkOptions): Sdk {
     status = next
     for (const listener of listeners) listener(status)
   }
+
+  // Resolves when the SDK leaves `waiting`: a session opened, or none will
+  const waitingOver = (): Promise<void> =>
+    new Promise(resolve => {
+      const stop = (): void => {
+        listeners.delete(stop)
+        resolve()
+      }
+      listeners.add(stop)
+    })
 
   // Read again after an await: a logout or a refresh may have changed them
   const currentCredentials = (): Credentials | null => credentials
@@ -297,6 +309,7 @@ export function createSdk(options: SdkOptions): Sdk {
     path: string,
     init: RequestInit = {}
   ): Promise<Response> => {
+    if (!credentials && starting && status === 'waiting') await waitingOver()
     const used = currentCredentials()
     if (!used) throw new SdkError(path, 401)
     const response = await send(path, init, used.accessToken)
@@ -489,7 +502,15 @@ export function createSdk(options: SdkOptions): Sdk {
   }
 
   setStatus('waiting')
-  if (options.idToken) login(options.idToken).catch(() => null)
+  const start = (first: Promise<void>): void => {
+    starting = true
+    first
+      .finally(() => {
+        starting = false
+      })
+      .catch(() => null)
+  }
+  if (options.idToken) start(login(options.idToken))
 
   return {
     platformURL,

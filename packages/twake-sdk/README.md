@@ -31,7 +31,7 @@ await sdk.login(renewedIdToken) // when the host renews its id token
 sdk.logout() // forgets the tokens, the SSO end_session revokes the OAuth client
 ```
 
-Requests go to the platform with the bearer token. A 401 refreshes the token once and retries:
+Requests go to the platform with the bearer token. One made while the token given to `createSdk` is on its way waits for it, as long as the SDK is `waiting`. A 401 refreshes the token once and retries:
 
 ```ts
 const response = await sdk.fetch('/files/io.cozy.files.root-dir')

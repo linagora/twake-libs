@@ -165,6 +165,33 @@ describe('fetch', () => {
     expect(authorizationOf(init)).toBe('Bearer access-1')
   })
 
+  it('waits for the id token given at creation to be exchanged', async () => {
+    stubFetch({ ...EXCHANGE, '/apps/': () => json(APPS) })
+    const sdk = createSdk({ platformURL: PLATFORM_URL, idToken: 'id-token' })
+
+    const response = await sdk.fetch('/apps/')
+
+    expect(response.status).toBe(200)
+  })
+
+  it('stops waiting for that token once the SDK is not waiting any more', async () => {
+    stubFetch({
+      '/auth/token_exchange': () => new Promise<Response>(() => undefined)
+    })
+    const sdk = createSdk({
+      platformURL: PLATFORM_URL,
+      idToken: 'id-token',
+      waitingTimeout: 1000
+    })
+
+    const pending = sdk.fetch('/apps/')
+    pending.catch(() => null)
+    await vi.advanceTimersByTimeAsync(1000)
+
+    await expect(pending).rejects.toEqual(new SdkError('/apps/', 401))
+    expect(sdk.status).toBe('public')
+  })
+
   it('retries a late 401 with the token already refreshed, without another refresh', async () => {
     let answerSlow: ((response: Response) => void) | null = null
     const { sdk, fetchMock } = await loggedIn({
