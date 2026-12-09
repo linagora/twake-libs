@@ -31,7 +31,7 @@ const ROOT_SX = {
   height: '100%',
   width: '100%',
   overflow: 'hidden',
-  bgcolor: 'background.default'
+  bgcolor: 'background.paper'
 } as const
 
 const HEADER_SX = {
