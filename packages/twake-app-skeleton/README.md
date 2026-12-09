@@ -48,3 +48,31 @@ const PickerFrame = ({
 ```
 
 The close button stays the host's: the skeleton has none.
+
+## Twake Mail
+
+`MailComposerSkeleton` is the Twake Mail composer while it loads, as the intent `CREATE io.cozy.mails` shows it: the title, the recipient chip, the subject and the actions, each control greyed. On a phone (`isMobile`) the actions move to a top bar, as in Mail. It fills its box, draws on `background.default`, and is hidden from assistive technologies: the host says that the composer is loading. The emoji button of Mail is left out: its icon is not in `@linagora/twake-icons`. It needs `@linagora/twake-icons` 2.17.0 or later.
+
+The library has no translations: pass the texts in the user's language.
+
+```tsx
+import { MailComposerSkeleton } from '@linagora/twake-app-skeleton/mail'
+
+interface ComposerLoadingProps {
+  to: string
+  isMobile: boolean
+  t: (key: string) => string
+}
+
+const ComposerLoading = ({
+  to,
+  isMobile,
+  t
+}: ComposerLoadingProps): React.ReactElement => (
+  <MailComposerSkeleton
+    to={to}
+    isMobile={isMobile}
+    labels={{ title: t('newMessage'), subject: t('subject'), send: t('send') }}
+  />
+)
+```

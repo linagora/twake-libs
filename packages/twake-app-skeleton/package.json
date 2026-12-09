@@ -2,7 +2,7 @@
   "name": "@linagora/twake-app-skeleton",
   "type": "module",
   "version": "1.0.1",
-  "description": "Loading skeletons of Twake applications, shown by the apps that embed them while they load (the Twake Drive picker first)",
+  "description": "Loading skeletons of Twake applications, shown by the apps that embed them while they load (the Twake Drive picker and the Twake Mail composer)",
   "author": "Twake",
   "license": "MIT",
   "engines": {
@@ -23,6 +23,11 @@
       "types": "./dist/drive/index.d.ts",
       "import": "./dist/drive/index.js",
       "default": "./dist/drive/index.js"
+    },
+    "./mail": {
+      "types": "./dist/mail/index.d.ts",
+      "import": "./dist/mail/index.js",
+      "default": "./dist/mail/index.js"
     }
   },
   "main": "dist/index.js",
@@ -43,14 +48,14 @@
     "clean": "rm -rf dist"
   },
   "peerDependencies": {
-    "@linagora/twake-icons": ">=2.10.0",
+    "@linagora/twake-icons": ">=2.17.0",
     "@linagora/twake-mui": ">=10.0.0",
     "react": "^18 || ^19"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
-    "@linagora/twake-icons": "^2.13.0",
+    "@linagora/twake-icons": "^2.17.0",
     "@linagora/twake-mui": "^22.0.0",
     "@mui/lab": "^9.0.0-beta.6",
     "@mui/material": "^9.4.0",
