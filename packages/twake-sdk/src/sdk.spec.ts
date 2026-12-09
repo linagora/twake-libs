@@ -165,6 +165,30 @@ describe('fetch', () => {
     expect(authorizationOf(init)).toBe('Bearer access-1')
   })
 
+  it('retries a late 401 with the token already refreshed, without another refresh', async () => {
+    let answerSlow: ((response: Response) => void) | null = null
+    const { sdk, fetchMock } = await loggedIn({
+      '/apps/': (_url, init) =>
+        authorizationOf(init) === 'Bearer access-2'
+          ? json(APPS)
+          : json({}, 401),
+      '/slow': (_url, init) =>
+        authorizationOf(init) === 'Bearer access-2'
+          ? json({})
+          : new Promise<Response>(resolve => {
+              answerSlow = resolve
+            }),
+      '/auth/access_token': () => json({ access_token: 'access-2' })
+    })
+
+    const slow = sdk.fetch('/slow')
+    expect((await sdk.fetch('/apps/')).status).toBe(200)
+    answerSlow?.(json({}, 401))
+
+    expect((await slow).status).toBe(200)
+    expect(requestsTo(fetchMock, '/auth/access_token')).toHaveLength(1)
+  })
+
   it('refreshes the token once on 401 and retries', async () => {
     const { sdk, fetchMock } = await loggedIn({
       '/apps/': (_url, init) =>

@@ -195,6 +195,9 @@ export function createSdk(options: SdkOptions): Sdk {
     for (const listener of listeners) listener(status)
   }
 
+  // Read again after an await: a logout or a refresh may have changed them
+  const currentCredentials = (): Credentials | null => credentials
+
   const login = async (idToken: string): Promise<void> => {
     if (!credentials) setStatus('waiting')
     const logoutsBefore = logouts
@@ -294,10 +297,13 @@ export function createSdk(options: SdkOptions): Sdk {
     path: string,
     init: RequestInit = {}
   ): Promise<Response> => {
-    if (!credentials) throw new SdkError(path, 401)
-    const response = await send(path, init, credentials.accessToken)
+    const used = currentCredentials()
+    if (!used) throw new SdkError(path, 401)
+    const response = await send(path, init, used.accessToken)
     if (response.status !== 401) return response
-    const next = await refresh()
+    // Another request had the token refreshed meanwhile: no second refresh
+    const latest = currentCredentials()
+    const next = latest && latest !== used ? latest : await refresh()
     return send(path, init, next.accessToken)
   }
 
