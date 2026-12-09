@@ -53,3 +53,86 @@ describe('MailComposerSkeleton', () => {
     expect(skeleton).not.toHaveTextContent('Send')
   })
 })
+
+describe('MailComposerSkeleton with the email it opens', () => {
+  const renderEmail = (isMobile = false): HTMLElement => {
+    render(
+      <TwakeMuiThemeProvider>
+        <MailComposerSkeleton
+          data-testid="mail-skeleton"
+          labels={LABELS}
+          to={['alice@example.com', 'bob@example.com']}
+          subject="Weekly meeting"
+          isMobile={isMobile}
+        />
+      </TwakeMuiThemeProvider>
+    )
+    return screen.getByTestId('mail-skeleton')
+  }
+
+  it('shows a chip per recipient and the subject as the title', () => {
+    const skeleton = renderEmail()
+
+    expect(skeleton).toHaveTextContent('alice@example.com')
+    expect(skeleton).toHaveTextContent('bob@example.com')
+    expect(screen.getAllByText('Weekly meeting')).toHaveLength(2)
+    expect(skeleton).not.toHaveTextContent('New message')
+    expect(skeleton).not.toHaveTextContent('Subject')
+  })
+
+  it('writes the subject in the subject line on mobile', () => {
+    renderEmail(true)
+
+    expect(screen.getAllByText('Weekly meeting')).toHaveLength(1)
+  })
+})
+
+describe('MailComposerSkeleton with many recipients', () => {
+  const RECIPIENTS = [
+    'a@example.com',
+    'b@example.com',
+    'c@example.com',
+    'd@example.com',
+    'e@example.com'
+  ]
+
+  const renderMany = (isMobile = false): HTMLElement => {
+    render(
+      <TwakeMuiThemeProvider>
+        <MailComposerSkeleton
+          data-testid="mail-skeleton"
+          labels={LABELS}
+          to={RECIPIENTS}
+          isMobile={isMobile}
+        />
+      </TwakeMuiThemeProvider>
+    )
+    return screen.getByTestId('mail-skeleton')
+  }
+
+  it('shows the first three recipients then the count of the others', () => {
+    const skeleton = renderMany()
+
+    expect(skeleton).toHaveTextContent('c@example.com')
+    expect(skeleton).not.toHaveTextContent('d@example.com')
+    expect(screen.getByText('+2')).toBeInTheDocument()
+  })
+
+  it('shows the first recipient then the count of the others on mobile', () => {
+    const skeleton = renderMany(true)
+
+    expect(skeleton).toHaveTextContent('a@example.com')
+    expect(skeleton).not.toHaveTextContent('b@example.com')
+    expect(screen.getByText('+4')).toBeInTheDocument()
+  })
+
+  it('shows no count when every recipient has its chip', () => {
+    render(
+      <TwakeMuiThemeProvider>
+        <MailComposerSkeleton labels={LABELS} to={RECIPIENTS.slice(0, 3)} />
+      </TwakeMuiThemeProvider>
+    )
+
+    expect(screen.queryByText(/^\+\d+$/)).toBe(null)
+  })
+})

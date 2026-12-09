@@ -51,7 +51,7 @@ The close button stays the host's: the skeleton has none.
 
 ## Twake Mail
 
-`MailComposerSkeleton` is the Twake Mail composer while it loads, as the intent `CREATE io.cozy.mails` shows it: the title, the recipient chip, the subject and the actions, each control greyed. On a phone (`isMobile`) the actions move to a top bar, as in Mail. It fills its box, draws on `background.default`, and is hidden from assistive technologies: the host says that the composer is loading. The emoji button of Mail is left out: its icon is not in `@linagora/twake-icons`. It needs `@linagora/twake-icons` 2.17.0 or later.
+`MailComposerSkeleton` is the Twake Mail composer while it loads, as the intent `CREATE io.cozy.mails` shows it: the title, a chip per recipient (`to`: one address or a list), the subject and the actions, each control greyed. With a `subject`, it is written in the subject line and as the title, as Mail does; without one, the subject line shows its placeholder and the title `labels.title`. On a phone (`isMobile`) the actions move to a top bar, as in Mail. It fills its box, draws on `background.default`, and is hidden from assistive technologies: the host says that the composer is loading. The emoji button of Mail is left out: its icon is not in `@linagora/twake-icons`. It needs `@linagora/twake-icons` 2.17.0 or later.
 
 The library has no translations: pass the texts in the user's language.
 
@@ -59,18 +59,21 @@ The library has no translations: pass the texts in the user's language.
 import { MailComposerSkeleton } from '@linagora/twake-app-skeleton/mail'
 
 interface ComposerLoadingProps {
-  to: string
+  to: string[]
+  subject?: string
   isMobile: boolean
   t: (key: string) => string
 }
 
 const ComposerLoading = ({
   to,
+  subject,
   isMobile,
   t
 }: ComposerLoadingProps): React.ReactElement => (
   <MailComposerSkeleton
     to={to}
+    subject={subject}
     isMobile={isMobile}
     labels={{ title: t('newMessage'), subject: t('subject'), send: t('send') }}
   />

@@ -42,7 +42,13 @@ const HEADER_SX = {
   py: 1
 } as const
 
-const TITLE_SX = { flex: 1 } as const
+const TITLE_SX = {
+  flex: 1,
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap'
+} as const
 
 // The actions of the mobile layout, in a bar at the top
 const TOP_BAR_SX = {
@@ -60,18 +66,43 @@ const ROW_SX = {
   borderColor: 'divider'
 } as const
 
-const RECIPIENT_SX = { ...ROW_SX, height: 41 } as const
+// The recipients on one line, as in Mail: the first ones as chips, then a
+// counter ("+2") for the others
+const RECIPIENT_SX = {
+  ...ROW_SX,
+  height: 41,
+  gap: 1,
+  overflow: 'hidden'
+} as const
+
+const CHIP_SX = { flexShrink: 0 } as const
 
 const SUBJECT_SX = { ...ROW_SX, height: 37 } as const
 
-const SUBJECT_TEXT_SX = {
+const SUBJECT_PLACEHOLDER_SX = {
   fontSize: 14,
   fontWeight: 500,
   letterSpacing: 0.25,
-  color: 'text.disabled'
+  color: 'text.disabled',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap'
 } as const
 
-const SUBJECT_TEXT_MOBILE_SX = { ...SUBJECT_TEXT_SX, fontSize: 16 } as const
+// The subject the composer opens with, written as Mail writes it
+const SUBJECT_VALUE_SX = {
+  ...SUBJECT_PLACEHOLDER_SX,
+  fontWeight: 400,
+  color: 'text.primary'
+} as const
+
+const computeSubjectSx = (
+  isMobile: boolean,
+  hasSubject: boolean
+): SxProps<Theme> => {
+  const sx = hasSubject ? SUBJECT_VALUE_SX : SUBJECT_PLACEHOLDER_SX
+  return isMobile ? { ...sx, fontSize: 16 } : sx
+}
 
 const BODY_SX = { flex: 1 } as const
 
@@ -119,7 +150,7 @@ const SEND_SX = {
 const SEND_ICON_SX = { display: 'flex', ml: -0.5, mr: 1 } as const
 
 export interface MailComposerSkeletonLabels {
-  /** The title of the composer: "New message" */
+  /** The title of the composer without a subject: "New message" */
   title: string
   /** The placeholder of the subject: "Subject" */
   subject: string
@@ -130,8 +161,16 @@ export interface MailComposerSkeletonLabels {
 export interface MailComposerSkeletonProps {
   /** The texts of the composer, in the language of the user */
   labels: MailComposerSkeletonLabels
-  /** The recipient the composer opens with, shown in its chip */
-  to?: string
+  /**
+   * The recipients the composer opens with: a chip for each of the first
+   * three (one on mobile), then a counter of the others ("+2")
+   */
+  to?: string | string[]
+  /**
+   * The subject the composer opens with: Mail writes it in the subject line
+   * and as the title
+   */
+  subject?: string
   /** The layout Twake Mail takes on a phone: its actions in a top bar */
   isMobile?: boolean
   'data-testid'?: string
@@ -153,8 +192,25 @@ const Action = ({
   </Box>
 )
 
+// The chips Mail fits on its line: three on a composer window, one on a phone
+const SHOWN_RECIPIENTS = 3
+const SHOWN_RECIPIENTS_MOBILE = 1
+
+// The counter of Mail ("+2"), after the chips
+const MORE_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  flexShrink: 0,
+  height: 32,
+  px: 1,
+  borderRadius: '10px',
+  bgcolor: 'background.default',
+  fontWeight: 500
+} as const
+
 const Recipient = ({ to }: { to: string }): ReactElement => (
   <Chip
+    sx={CHIP_SX}
     avatar={
       <Avatar size={24} color={nameToColor(to)}>
         {to.charAt(0).toUpperCase()}
@@ -202,7 +258,7 @@ const DesktopToolbar = ({ send }: { send: string }): ReactElement => (
 /**
  * The composer of Twake Mail while it loads, as Twake Contacts shows it in
  * the dialog of the intent CREATE io.cozy.mails: the same layout as the
- * composer, on desktop (title, recipient, subject, actions at the bottom)
+ * composer, on desktop (title, recipients, subject, actions at the bottom)
  * and on mobile (actions in a top bar), every control greyed, so that the
  * composer takes its place without a jump. The emoji button of Twake Mail is
  * left out: its icon is not in @linagora/twake-icons. It fills its box and is
@@ -212,9 +268,18 @@ const DesktopToolbar = ({ send }: { send: string }): ReactElement => (
 export function MailComposerSkeleton({
   labels,
   to,
+  subject,
   isMobile = false,
   'data-testid': testId
 }: MailComposerSkeletonProps): ReactElement {
+  const recipients = (Array.isArray(to) ? to : [to]).filter(
+    (recipient): recipient is string => Boolean(recipient)
+  )
+  const shown = recipients.slice(
+    0,
+    isMobile ? SHOWN_RECIPIENTS_MOBILE : SHOWN_RECIPIENTS
+  )
+  const hidden = recipients.length - shown.length
   return (
     <Box sx={ROOT_SX} aria-hidden="true" data-testid={testId}>
       {isMobile ? (
@@ -222,15 +287,25 @@ export function MailComposerSkeleton({
       ) : (
         <Box sx={HEADER_SX}>
           <Typography variant="h6" sx={TITLE_SX}>
-            {labels.title}
+            {subject || labels.title}
           </Typography>
           <Action icon={Cross} size={16} sx={CLOSE_SX} />
         </Box>
       )}
-      <Box sx={RECIPIENT_SX}>{to ? <Recipient to={to} /> : null}</Box>
+      <Box sx={RECIPIENT_SX}>
+        {shown.map((recipient, index) => (
+          // The same address may come twice: the key is its place
+          <Recipient key={index} to={recipient} />
+        ))}
+        {hidden > 0 ? (
+          <Typography variant="body2" sx={MORE_SX}>
+            +{hidden}
+          </Typography>
+        ) : null}
+      </Box>
       <Box sx={SUBJECT_SX}>
-        <Typography sx={isMobile ? SUBJECT_TEXT_MOBILE_SX : SUBJECT_TEXT_SX}>
-          {labels.subject}
+        <Typography sx={computeSubjectSx(isMobile, Boolean(subject))}>
+          {subject || labels.subject}
         </Typography>
       </Box>
       <Box sx={BODY_SX} />
