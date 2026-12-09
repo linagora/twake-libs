@@ -173,6 +173,8 @@ const flatten = <A extends object>(
 export function createSdk(options: SdkOptions): Sdk {
   const { platformURL, waitingTimeout = WAITING_TIMEOUT } = options
   let credentials: Credentials | null = null
+  // A token that arrives after a logout is dropped
+  let logouts = 0
   let status: SdkStatus = 'waiting'
   let waitingTimer: ReturnType<typeof setTimeout> | null = null
   let refreshing: Promise<Credentials> | null = null
@@ -195,22 +197,28 @@ export function createSdk(options: SdkOptions): Sdk {
 
   const login = async (idToken: string): Promise<void> => {
     if (!credentials) setStatus('waiting')
+    const logoutsBefore = logouts
+    let exchanged: Credentials
     try {
-      credentials = await exchangeIdToken(platformURL, idToken)
+      exchanged = await exchangeIdToken(platformURL, idToken)
     } catch (err: unknown) {
       if (!credentials) setStatus('public')
       throw err
     }
+    // Logged out meanwhile: the token is dropped, the SDK stays `public`
+    if (logouts !== logoutsBefore) throw new SdkError('login', 401)
+    credentials = exchanged
     setStatus('ready')
     // The stack lazy-updates an app when it serves its index, never for a
     // standalone client: reading the app manifest does it, once per page
-    if (credentials.appSlug && !appUpdateRequested) {
+    if (exchanged.appSlug && !appUpdateRequested) {
       appUpdateRequested = true
-      sdkFetch(`/apps/${credentials.appSlug}`).catch(() => null)
+      sdkFetch(`/apps/${exchanged.appSlug}`).catch(() => null)
     }
   }
 
   const logout = (): void => {
+    logouts += 1
     credentials = null
     refreshing = null
     cache.clear()

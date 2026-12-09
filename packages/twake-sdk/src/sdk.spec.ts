@@ -95,6 +95,28 @@ describe('status', () => {
     expect(sdk.status).toBe('ready')
   })
 
+  it('stays logged out when the token arrives after a logout', async () => {
+    let answer: ((response: Response) => void) | null = null
+    stubFetch({
+      '/auth/token_exchange': () =>
+        new Promise<Response>(resolve => {
+          answer = resolve
+        })
+    })
+    const sdk = createSdk({ platformURL: PLATFORM_URL })
+
+    const pending = sdk.login('id-token')
+    pending.catch(() => null)
+    sdk.logout()
+    answer?.(json(CREDENTIALS))
+
+    await expect(pending).rejects.toEqual(new SdkError('login', 401))
+    expect(sdk.status).toBe('public')
+    await expect(sdk.fetch('/apps/')).rejects.toEqual(
+      new SdkError('/apps/', 401)
+    )
+  })
+
   it('logs out to public', async () => {
     const { sdk } = await loggedIn()
 
