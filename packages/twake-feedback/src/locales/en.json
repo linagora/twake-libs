@@ -23,12 +23,6 @@
       "errorTimeoutText": "Sending took too long. Try again.",
       "errorForbiddenText": "Feedback could not be sent: you are not allowed to send it.",
       "errorGenericText": "Feedback could not be sent. Try again."
-    },
-    "button": {
-      "menuLabel": "Feedback button position",
-      "moveLeft": "Move to the left",
-      "moveRight": "Move to the right",
-      "reset": "Reset position"
     }
   }
 }

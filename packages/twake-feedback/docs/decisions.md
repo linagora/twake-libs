@@ -10,3 +10,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-11-25, [linagora/twake-ui#274](https://github.com/linagora/twake-ui/issues/274)
 - Why: Node refuses an ES module import without its extension, so each app had to list the package among the dependencies its tests transform.
 - Scope: the build output of the package.
+
+## 2026-12-09, [UX] The feedback button sits in the top bar
+
+- Decision: one icon button for a bar (`slots.right` of TwakeBar or the app's bar) replaces the draggable floating button, which is removed.
+- Decided by: Clément Guyon, 2026-12-09
+- Why: the floating button covered the content and the composer; the bars already have a slot for app actions.
+- Scope: twake-space-chat, twake-space, twake-tasks.

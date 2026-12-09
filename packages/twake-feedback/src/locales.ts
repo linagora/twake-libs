@@ -37,17 +37,9 @@ export type FeedbackLabelKey = (typeof FEEDBACK_LABEL_KEYS)[number]
 /** The texts to give to Sentry's `feedbackIntegration` or `attachTo` */
 export type FeedbackLabels = Record<FeedbackLabelKey, string>
 
-export interface FeedbackButtonStrings {
-  menuLabel: string
-  moveLeft: string
-  moveRight: string
-  reset: string
-}
-
 interface FeedbackLocale {
   twakeFeedback: {
     form: FeedbackLabels
-    button: FeedbackButtonStrings
   }
 }
 
@@ -73,7 +65,3 @@ const getLocale = (lang: string | null | undefined): FeedbackLocale => {
 export const getFeedbackLabels = (
   lang: string | null | undefined
 ): FeedbackLabels => ({ ...getLocale(lang).twakeFeedback.form })
-
-export const getFeedbackButtonStrings = (
-  lang: string | null | undefined
-): FeedbackButtonStrings => getLocale(lang).twakeFeedback.button

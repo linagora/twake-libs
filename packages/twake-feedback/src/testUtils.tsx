@@ -8,10 +8,12 @@ export const renderWithProviders = (
   ui: React.ReactElement,
   lang = 'en'
 ): RenderResult =>
-  render(
-    <TwakeMuiThemeProvider>
-      <I18n lang={lang} dictRequire={(): Record<string, unknown> => ({})}>
-        {ui}
-      </I18n>
-    </TwakeMuiThemeProvider>
-  )
+  render(ui, {
+    wrapper: ({ children }) => (
+      <TwakeMuiThemeProvider>
+        <I18n lang={lang} dictRequire={(): Record<string, unknown> => ({})}>
+          {children}
+        </I18n>
+      </TwakeMuiThemeProvider>
+    )
+  })

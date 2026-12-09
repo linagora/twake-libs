@@ -10,7 +10,7 @@ export type FeedbackIntegrationOptions = Parameters<
 
 /**
  * The Sentry feedback integration, without Sentry's own floating button
- * (`FeedbackButton` replaces it). Synchronous: nothing is loaded from a CDN
+ * (`FeedbackBarButton` replaces it). Synchronous: nothing is loaded from a CDN
  * nor run in a worker, so a strict CSP is enough. Add the result to
  * `integrations` in `Sentry.init`.
  */

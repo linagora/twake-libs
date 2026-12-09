@@ -23,12 +23,6 @@
       "errorTimeoutText": "Việc gửi mất quá nhiều thời gian. Hãy thử lại.",
       "errorForbiddenText": "Không thể gửi góp ý: bạn không có quyền gửi.",
       "errorGenericText": "Không thể gửi góp ý. Hãy thử lại."
-    },
-    "button": {
-      "menuLabel": "Vị trí nút phản hồi",
-      "moveLeft": "Di chuyển sang trái",
-      "moveRight": "Di chuyển sang phải",
-      "reset": "Đặt lại vị trí"
     }
   }
 }

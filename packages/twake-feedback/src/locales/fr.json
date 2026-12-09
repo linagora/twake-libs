@@ -23,12 +23,6 @@
       "errorTimeoutText": "L'envoi a pris trop de temps. Réessayez.",
       "errorForbiddenText": "L'avis n'a pas pu être envoyé : vous n'y êtes pas autorisé.",
       "errorGenericText": "L'avis n'a pas pu être envoyé. Réessayez."
-    },
-    "button": {
-      "menuLabel": "Position du bouton d'avis",
-      "moveLeft": "Déplacer à gauche",
-      "moveRight": "Déplacer à droite",
-      "reset": "Réinitialiser la position"
     }
   }
 }

@@ -23,12 +23,6 @@
       "errorTimeoutText": "L'invio ha richiesto troppo tempo. Riprova.",
       "errorForbiddenText": "Impossibile inviare il feedback: non hai l'autorizzazione per farlo.",
       "errorGenericText": "Impossibile inviare il feedback. Riprova."
-    },
-    "button": {
-      "menuLabel": "Posizione del pulsante di feedback",
-      "moveLeft": "Sposta a sinistra",
-      "moveRight": "Sposta a destra",
-      "reset": "Reimposta la posizione"
     }
   }
 }
