@@ -9,7 +9,7 @@ interface TokenResponse {
 }
 
 /** The scope of a linked-app token is `@io.cozy.apps/<slug>` */
-const linkedAppSlug = (scope = ''): string | null =>
+export const linkedAppSlug = (scope = ''): string | null =>
   /^@io\.cozy\.apps\/([^\s/]+)$/.exec(scope)?.[1] ?? null
 
 export class SdkAuthError extends Error {

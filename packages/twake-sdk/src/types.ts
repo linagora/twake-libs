@@ -1,11 +1,32 @@
 /** What the SDK is showing to the host: no user, user logging in, user known */
 export type SdkStatus = 'public' | 'waiting' | 'ready'
 
+/** Why the SDK asks the host for a token: it has none, or the platform refused its token */
+export type AccessTokenReason = 'init' | 'expired'
+
+/** An access token of the platform that the host got by its own means */
+export interface HostAccessToken {
+  accessToken: string
+  /** Scope of the token: a linked-app scope names the container app */
+  scope?: string
+}
+
+/** Resolves to null when the host has no user, or no token for it any more */
+export type AccessTokenProvider = (
+  reason: AccessTokenReason
+) => Promise<HostAccessToken | null>
+
 export interface SdkOptions {
   /** URL of the user's platform: `https://${workplaceFqdn}` */
   platformURL: string
   /** OIDC id token of the user, when the host is already signed in */
   idToken?: string
+  /**
+   * Gives the access token of the platform, for a host that gets it by its
+   * own means: the SDK holds that token only, and asks for another one when
+   * the platform refuses it. Not with `idToken`.
+   */
+  getAccessToken?: AccessTokenProvider
   /** Milliseconds before a client left `waiting` falls back to `public` */
   waitingTimeout?: number
 }

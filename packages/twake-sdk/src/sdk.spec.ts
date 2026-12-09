@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock
+} from 'vitest'
 
 import { createSdk, MAX_ERROR_MESSAGE, SdkError, type Sdk } from './sdk.js'
 import {
@@ -10,6 +18,7 @@ import {
   requestsTo,
   stubFetch
 } from './testUtils.js'
+import type { AccessTokenProvider, HostAccessToken } from './types.js'
 
 const EXCHANGE = { '/auth/token_exchange': (): Response => json(CREDENTIALS) }
 
@@ -793,5 +802,195 @@ describe('getAppURL', () => {
     await expect(sdk.getAppURL('hidden')).resolves.toBe(
       'https://alice-hidden.twake.example/'
     )
+  })
+})
+
+describe('token of the host', () => {
+  // The platform takes the token `host-2` only
+  const RENEWED_ONLY = {
+    '/apps/': (_url: URL, init: RequestInit): Response =>
+      authorizationOf(init) === 'Bearer host-2' ? json(APPS) : json({}, 401)
+  }
+
+  interface Hosted {
+    sdk: Sdk
+    fetchMock: ReturnType<typeof stubFetch>
+    getAccessToken: Mock<AccessTokenProvider>
+  }
+
+  /** An SDK whose host answers `answers` in turn, null once they are over */
+  const hosted = (
+    answers: (HostAccessToken | Error | null)[],
+    routes: Parameters<typeof stubFetch>[0] = {}
+  ): Hosted => {
+    const fetchMock = stubFetch(routes)
+    const getAccessToken = vi.fn<AccessTokenProvider>(() => {
+      const answer = answers.shift() ?? null
+      return answer instanceof Error
+        ? Promise.reject(answer)
+        : Promise.resolve(answer)
+    })
+    const sdk = createSdk({ platformURL: PLATFORM_URL, getAccessToken })
+    return { sdk, fetchMock, getAccessToken }
+  }
+
+  it('asks the host at creation and sends its token, with no exchange', async () => {
+    const { sdk, fetchMock, getAccessToken } = hosted(
+      [{ accessToken: 'host-1' }],
+      { '/apps/': () => json(APPS) }
+    )
+    expect(sdk.status).toBe('waiting')
+
+    const response = await sdk.fetch('/apps/')
+
+    expect(response.status).toBe(200)
+    expect(sdk.status).toBe('ready')
+    expect(getAccessToken.mock.calls).toEqual([['init']])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(authorizationOf(requestsTo(fetchMock, '/apps/')[0])).toBe(
+      'Bearer host-1'
+    )
+  })
+
+  it.each([
+    ['has no user', null],
+    ['gives an empty token', { accessToken: '' }]
+  ])('is public when the host %s', async (_case, answer) => {
+    const { sdk, fetchMock, getAccessToken } = hosted([answer])
+
+    await expect(sdk.fetch('/apps/')).rejects.toEqual(
+      new SdkError('/apps/', 401)
+    )
+    expect(sdk.status).toBe('public')
+    expect(getAccessToken).toHaveBeenCalledTimes(1)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('asks the host again at creation after a failure', async () => {
+    const { sdk, getAccessToken } = hosted(
+      [new TypeError('Failed to fetch'), { accessToken: 'host-1' }],
+      { '/apps/': () => json(APPS) }
+    )
+
+    const pending = sdk.fetch('/apps/')
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect((await pending).status).toBe(200)
+    expect(getAccessToken.mock.calls).toEqual([['init'], ['init']])
+    expect(sdk.status).toBe('ready')
+  })
+
+  it('is public after three failures of the host at creation', async () => {
+    const failure = new TypeError('Failed to fetch')
+    const { sdk, getAccessToken } = hosted([failure, failure, failure])
+
+    const pending = sdk.fetch('/apps/')
+    pending.catch(() => null)
+    await vi.advanceTimersByTimeAsync(2000)
+
+    await expect(pending).rejects.toEqual(new SdkError('/apps/', 401))
+    expect(getAccessToken).toHaveBeenCalledTimes(3)
+    expect(sdk.status).toBe('public')
+  })
+
+  it('keeps the session when a late 401 meets a host that gives its current token', async () => {
+    let answerSlow: ((response: Response) => void) | null = null
+    const { sdk, getAccessToken } = hosted(
+      [
+        { accessToken: 'host-1' },
+        { accessToken: 'host-2' },
+        { accessToken: 'host-2' }
+      ],
+      {
+        ...RENEWED_ONLY,
+        '/slow': (_url, init) =>
+          authorizationOf(init) === 'Bearer host-2'
+            ? json({})
+            : new Promise<Response>(resolve => {
+                answerSlow = resolve
+              })
+      }
+    )
+
+    // Both leave with `host-1`; the 401 of the slow one comes after the renewal
+    const slow = sdk.fetch('/slow')
+    expect((await sdk.fetch('/apps/')).status).toBe(200)
+    answerSlow?.(json({}, 401))
+
+    expect((await slow).status).toBe(200)
+    expect(getAccessToken.mock.calls).toEqual([['init'], ['expired']])
+    expect(sdk.status).toBe('ready')
+  })
+
+  it('reads the container app that the scope names, so the platform updates it', async () => {
+    const { sdk, fetchMock } = hosted([
+      { accessToken: 'host-1', scope: '@io.cozy.apps/visio' }
+    ])
+
+    await sdk.fetch('/apps/')
+
+    const requests = requestsTo(fetchMock, '/apps/visio')
+    expect(requests).toHaveLength(1)
+    expect(authorizationOf(requests[0])).toBe('Bearer host-1')
+  })
+
+  it('asks the host once for another token on 401 and retries', async () => {
+    const { sdk, fetchMock, getAccessToken } = hosted(
+      [{ accessToken: 'host-1' }, { accessToken: 'host-2' }],
+      RENEWED_ONLY
+    )
+
+    const [first, second] = await Promise.all([
+      sdk.fetch('/apps/'),
+      sdk.fetch('/apps/')
+    ])
+
+    expect(first.status).toBe(200)
+    expect(second.status).toBe(200)
+    expect(getAccessToken.mock.calls).toEqual([['init'], ['expired']])
+    expect(requestsTo(fetchMock, '/auth/access_token')).toHaveLength(0)
+    expect(sdk.status).toBe('ready')
+  })
+
+  it.each([
+    ['has no token any more', null],
+    ['gives the refused token again', { accessToken: 'host-1' }]
+  ])('logs out when the host %s', async (_case, answer) => {
+    const { sdk, getAccessToken } = hosted(
+      [{ accessToken: 'host-1' }, answer],
+      RENEWED_ONLY
+    )
+
+    await expect(sdk.fetch('/apps/')).rejects.toThrow('access_token')
+    expect(getAccessToken).toHaveBeenCalledTimes(2)
+    expect(sdk.status).toBe('public')
+  })
+
+  it('asks the host again after a failure, and stays ready', async () => {
+    const { sdk, getAccessToken } = hosted(
+      [
+        { accessToken: 'host-1' },
+        new TypeError('Failed to fetch'),
+        { accessToken: 'host-2' }
+      ],
+      RENEWED_ONLY
+    )
+
+    const pending = sdk.fetch('/apps/')
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect((await pending).status).toBe(200)
+    expect(getAccessToken).toHaveBeenCalledTimes(3)
+    expect(sdk.status).toBe('ready')
+  })
+
+  it('takes an id token or a token of the host, not both', () => {
+    expect(() =>
+      createSdk({
+        platformURL: PLATFORM_URL,
+        idToken: 'id-token',
+        getAccessToken: () => Promise.resolve(null)
+      })
+    ).toThrow('[twake-sdk] idToken and getAccessToken do not go together')
   })
 })

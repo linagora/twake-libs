@@ -31,6 +31,21 @@ await sdk.login(renewedIdToken) // when the host renews its id token
 sdk.logout() // forgets the tokens, the SSO end_session revokes the OAuth client
 ```
 
+A host that gets the access token of the platform by its own means gives the SDK a function that returns it, instead of an id token:
+
+```ts
+const sdk = createSdk({
+  platformURL,
+  // 'init' at creation, 'expired' when the platform refuses the token
+  getAccessToken: async reason => {
+    const accessToken = await loadAccessToken(reason) // the host's own code
+    return accessToken ? { accessToken } : null // null: no user
+  }
+})
+```
+
+The SDK then holds that access token only and never refreshes it itself. On `expired` the host gives another one: null, or the refused token again, logs the SDK out. A call of the function that fails is tried again, three times in all. Once `public`, with no user at creation or after a logout, the SDK does not ask the host again: the host creates another SDK when it has a user. The token may come with its `scope`: a linked-app scope (`@io.cozy.apps/<slug>`) names the container app. `idToken` and `getAccessToken` do not go together.
+
 Requests go to the platform with the bearer token. One made while the token given to `createSdk` is on its way waits for it, as long as the SDK is `waiting`. A 401 refreshes the token once and retries:
 
 ```ts
