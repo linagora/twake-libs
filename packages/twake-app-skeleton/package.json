@@ -2,7 +2,7 @@
   "name": "@linagora/twake-app-skeleton",
   "type": "module",
   "version": "1.0.1",
-  "description": "Loading skeletons of Twake applications, shown by the apps that embed them while they load (the Twake Drive picker and the Twake Mail composer)",
+  "description": "Loading skeletons of Twake applications, shown by the apps that embed them while they load (the Twake Drive picker, the Twake Mail composer and the Twake Calendar event form)",
   "author": "Twake",
   "license": "MIT",
   "engines": {
@@ -18,6 +18,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./calendar": {
+      "types": "./dist/calendar/index.d.ts",
+      "import": "./dist/calendar/index.js",
+      "default": "./dist/calendar/index.js"
     },
     "./drive": {
       "types": "./dist/drive/index.d.ts",
