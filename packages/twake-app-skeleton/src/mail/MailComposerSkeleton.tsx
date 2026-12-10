@@ -2,7 +2,7 @@ import React, { type ReactElement } from 'react'
 
 import {
   ArrowUp,
-  AssistantColor,
+  Assistant,
   Attachment,
   CloudPlusOutlined,
   Cross,
@@ -75,7 +75,8 @@ const RECIPIENT_SX = {
   overflow: 'hidden'
 } as const
 
-const CHIP_SX = { flexShrink: 0 } as const
+// A long address is cut, the counter after it never is
+const CHIP_SX = { flexShrink: 1, minWidth: 0 } as const
 
 const SUBJECT_SX = { ...ROW_SX, height: 37 } as const
 
@@ -104,7 +105,10 @@ const computeSubjectSx = (
   return isMobile ? { ...sx, fontSize: 16 } : sx
 }
 
-const BODY_SX = { flex: 1 } as const
+const BODY_SX = { flex: 1, px: 2, py: 1.5 } as const
+
+// The text that says the composer is loading, where Mail writes the message
+const LOADING_SX = { color: 'text.secondary' } as const
 
 const TOOLBAR_SX = {
   display: 'flex',
@@ -129,7 +133,10 @@ const BUTTON_SX = {
 
 const CLOSE_SX = { ...BUTTON_SX, width: 32, height: 32 } as const
 
-const DRIVE_MOBILE_SX = { ...BUTTON_SX, ml: 1 } as const
+// On a narrow phone (320px) the buttons of the top bar shrink to fit
+const BUTTON_MOBILE_SX = { ...BUTTON_SX, flexShrink: 1, minWidth: 0 } as const
+
+const DRIVE_MOBILE_SX = { ...BUTTON_MOBILE_SX, ml: 1 } as const
 
 // The contained Send button of Twake Mail, disabled
 const SEND_SX = {
@@ -156,6 +163,8 @@ export interface MailComposerSkeletonLabels {
   subject: string
   /** The label of the Send button: "Send" */
   send: string
+  /** The text in the body of the composer while it loads: "Loading..." */
+  loading: string
 }
 
 export interface MailComposerSkeletonProps {
@@ -222,15 +231,15 @@ const Recipient = ({ to }: { to: string }): ReactElement => (
 
 const MobileTopBar = (): ReactElement => (
   <Box sx={TOP_BAR_SX}>
-    <Action icon={Cross} size={24} />
+    <Action icon={Cross} size={24} sx={BUTTON_MOBILE_SX} />
     <Box sx={SPACER_SX} />
-    <Action icon={AssistantColor} />
-    <Action icon={FormatSize} size={28} />
-    <Action icon={Attachment} />
-    <Action icon={ImageIcon} />
+    <Action icon={Assistant} sx={BUTTON_MOBILE_SX} />
+    <Action icon={FormatSize} size={28} sx={BUTTON_MOBILE_SX} />
+    <Action icon={Attachment} sx={BUTTON_MOBILE_SX} />
+    <Action icon={ImageIcon} sx={BUTTON_MOBILE_SX} />
     <Action icon={CloudPlusOutlined} sx={DRIVE_MOBILE_SX} />
-    <Action icon={ArrowUp} size={24} />
-    <Action icon={Dots} />
+    <Action icon={ArrowUp} size={24} sx={BUTTON_MOBILE_SX} />
+    <Action icon={Dots} sx={BUTTON_MOBILE_SX} />
   </Box>
 )
 
@@ -241,7 +250,7 @@ const DesktopToolbar = ({ send }: { send: string }): ReactElement => (
     <Action icon={ImageIcon} />
     <Action icon={LinkIcon} />
     <Action icon={CloudPlusOutlined} />
-    <Action icon={AssistantColor} />
+    <Action icon={Assistant} />
     <Action icon={Dots} />
     <Box sx={SPACER_SX} />
     <Action icon={Trash} />
@@ -308,7 +317,11 @@ export function MailComposerSkeleton({
           {subject || labels.subject}
         </Typography>
       </Box>
-      <Box sx={BODY_SX} />
+      <Box sx={BODY_SX}>
+        <Typography variant="body2" sx={LOADING_SX}>
+          {labels.loading}
+        </Typography>
+      </Box>
       {isMobile ? null : <DesktopToolbar send={labels.send} />}
     </Box>
   )

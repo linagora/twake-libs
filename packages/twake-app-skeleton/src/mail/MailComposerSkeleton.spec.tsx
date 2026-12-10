@@ -6,7 +6,12 @@ import { TwakeMuiThemeProvider } from '@linagora/twake-mui'
 
 import { MailComposerSkeleton } from './MailComposerSkeleton.js'
 
-const LABELS = { title: 'New message', subject: 'Subject', send: 'Send' }
+const LABELS = {
+  title: 'New message',
+  subject: 'Subject',
+  send: 'Send',
+  loading: 'Loading...'
+}
 
 const renderSkeleton = (isMobile = false): HTMLElement => {
   render(
@@ -42,6 +47,7 @@ describe('MailComposerSkeleton', () => {
     expect(skeleton).toHaveTextContent('alice@example.com')
     expect(skeleton).toHaveTextContent('Subject')
     expect(skeleton).toHaveTextContent('Send')
+    expect(skeleton).toHaveTextContent('Loading...')
   })
 
   it('moves the actions to a top bar on mobile, without title nor Send', () => {
