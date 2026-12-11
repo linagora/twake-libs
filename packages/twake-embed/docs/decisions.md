@@ -10,3 +10,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Khaled FERJANI, choosing a header that folds on the scroll of a framed app.
 - Why: on a phone TwakeSpace folds its header to one line once its page scrolls, and a framed app scrolls inside its frame, where TwakeSpace cannot see it.
 - Scope: @linagora/twake-embed; TwakeSpace reads it.
+
+## 2026-12-11, [Tech] The tests run on jsdom 31
+
+- Decision: the tests of the package run on jsdom `^31.2.0` (the exact pin on 24.1.0 goes too).
+- Decided by: Crash-- (CTO), 2026-12-11
+- Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
+- Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.

@@ -38,3 +38,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), Paseo, 2026-11-30
 - Why: declined for one tab only, the dialog came back in each open tab and each framed copy of the app at every deployment.
 - Scope: every app.
+
+## 2026-12-11, [Tech] The tests run on jsdom 31
+
+- Decision: the tests of the package run on jsdom `^31.2.0`.
+- Decided by: Crash-- (CTO), 2026-12-11
+- Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
+- Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.

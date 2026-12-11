@@ -45,3 +45,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent (Claude Code session, 2026-12-08), to be confirmed by Théo Poizat, after a [review comment](https://github.com/linagora/twake-libs/pull/99#discussion_r4772056103)
 - Why: the bar runs in the window of the host, so a script of the page can wrap `fetch` and read the token whatever the element hides. A closed shadow tree would not change that, and only another origin would, which [ADR 052](https://github.com/linagora/twake-adr/blob/main/adrs/adr-052.md) gave up with the iframe ("On security").
 - Scope: `TwakeBarElement.tsx` and the README.
+
+## 2026-12-11, [Tech] The tests run on jsdom 31
+
+- Decision: the tests of the package run on jsdom `^31.2.0`.
+- Decided by: Crash-- (CTO), 2026-12-11
+- Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
+- Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.

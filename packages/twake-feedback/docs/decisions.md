@@ -17,3 +17,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Clément Guyon, 2026-12-09
 - Why: the floating button covered the content and the composer; the bars already have a slot for app actions.
 - Scope: twake-space-chat, twake-space, twake-tasks.
+
+## 2026-12-11, [Tech] The tests run on jsdom 31
+
+- Decision: the tests of the package run on jsdom `^31.2.0`.
+- Decided by: Crash-- (CTO), 2026-12-11
+- Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
+- Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.

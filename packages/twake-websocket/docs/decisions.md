@@ -31,3 +31,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: agent ([linagora/twake-libs#31](https://github.com/linagora/twake-libs/pull/31), after a [CodeRabbit review comment](https://github.com/linagora/twake-libs/pull/31#discussion_r4742398720)), to be confirmed by zatteo
 - Why: an optional peer dependency imported from the root fails the import of every app that leaves it out, which breaks the two entries above on optional peers and on loading in Node.
 - Scope: the public entry points of the package.
+
+## 2026-12-11, [Tech] The tests run on jsdom 31
+
+- Decision: the tests of the package run on jsdom `^31.2.0` (the exact pin on 24.1.0 goes too).
+- Decided by: Crash-- (CTO), 2026-12-11
+- Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
+- Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.
