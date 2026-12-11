@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -85,7 +86,7 @@ describe('FeedbackBarButton', () => {
   it('describes itself in a tooltip on keyboard focus', async () => {
     renderWithProviders(<FeedbackBarButton attach={makeAttach().attach} />)
 
-    getButton().focus()
+    await userEvent.tab()
 
     expect(
       await screen.findByRole('tooltip', {
