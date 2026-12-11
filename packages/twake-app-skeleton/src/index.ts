@@ -1,4 +1,9 @@
 export {
+  CalendarEventSkeleton,
+  type CalendarEventSkeletonLabels,
+  type CalendarEventSkeletonProps
+} from './calendar/index.js'
+export {
   DrivePickerSkeleton,
   type DrivePickerSkeletonProps
 } from './drive/index.js'

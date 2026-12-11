@@ -84,3 +84,40 @@ const ComposerLoading = ({
   />
 )
 ```
+
+## Twake Calendar
+
+`CalendarEventSkeleton` is the Twake Calendar form that creates an event while it loads, as the intent `CREATE io.cozy.calendar.events` shows it: the title, the date, the participants, the rows of the other fields and the actions, greyed. Pass the event the form opens with (`title`, `date`, `time`, `timezone`, already formatted): without a title, the field shows its placeholder; without the others, a grey bar takes their place. On a phone (`isMobile`) the margins are narrower and the button that expands the form is left out. It fills its box (570 × 604 px in the design), draws on `background.paper`, and is hidden from assistive technologies: the host says that the form is loading.
+
+The library has no translations: pass the texts in the user's language.
+
+```tsx
+import { CalendarEventSkeleton } from '@linagora/twake-app-skeleton/calendar'
+
+interface EventLoadingProps {
+  isMobile: boolean
+  t: (key: string) => string
+}
+
+const EventLoading = ({
+  isMobile,
+  t
+}: EventLoadingProps): React.ReactElement => (
+  <CalendarEventSkeleton
+    isMobile={isMobile}
+    labels={{
+      heading: t('create'),
+      title: t('addTitle'),
+      repeat: t('doesNotRepeat'),
+      participants: t('addParticipants'),
+      videoConference: t('addVisioConference'),
+      description: t('addDescription'),
+      attachment: t('addDriveAttachment'),
+      location: t('addLocation'),
+      calendar: t('calendar'),
+      moreOptions: t('moreOptions'),
+      save: t('save')
+    }}
+  />
+)
+```
