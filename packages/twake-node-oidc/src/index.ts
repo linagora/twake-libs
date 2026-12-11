@@ -23,6 +23,12 @@ export {
   type OidcOptions,
   type OrganizationRole
 } from './provider.js'
+export {
+  discoverClientTokens,
+  type ClientTokens,
+  type ClientTokensOptions
+} from './client-tokens.js'
+export type { ClientOptions } from './discovery.js'
 export { memoryAuthStore, type AuthStore } from './store.js'
 
 export interface Oidc {

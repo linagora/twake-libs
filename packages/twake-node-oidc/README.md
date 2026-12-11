@@ -1,6 +1,6 @@
 # twake-node-oidc
 
-Checks the SSO access tokens a Twake Node backend receives, and ends sessions on the SSO's back-channel logout.
+Checks the SSO access tokens a Twake Node backend receives, and ends sessions on the SSO's back-channel logout. Also gets the backend its own tokens to call another service.
 
 ## Requirements
 
@@ -75,6 +75,35 @@ Where revocations live:
 - `drizzleAuthStore(db)` keeps them in the `oidc_revoked_sessions` table, so every replica sees them. Export `oidcRevokedSessions` from the service's drizzle schema so its migrations create the table.
 - `memoryAuthStore()` keeps them in the process, for a single replica or tests.
 - Anything implementing `AuthStore` (`isRevoked`, `revoke`) works too.
+
+## Service tokens
+
+A service token is one a backend gets for itself with the client credentials grant, to call another service as itself rather than as a user. It has no user, so the service called checks it by introspection alone, and its scope says what the caller may do.
+
+### Calling a service
+
+```ts
+import { discoverClientTokens } from '@linagora/twake-node-oidc'
+
+const quotaTokens = await discoverClientTokens({
+  issuer: new URL(process.env.OIDC_ISSUER),
+  clientId: 'twake-dashboard',
+  clientSecret: process.env.QUOTA_CLIENT_SECRET,
+  scope: 'twake-quota:operator'
+})
+
+const response = await quotaTokens.withToken(token =>
+  fetch(url, { headers: { authorization: `Bearer ${token}` } })
+)
+```
+
+- A token is kept until 30 seconds before it expires, one living under a minute for half its life, and one without `expires_in` for 30 seconds.
+- Calls made together while no token is kept share one grant: each grant opens a session on the SSO.
+- `withToken` sends again, once, with a new token when the service answers 401: the token expired or was revoked. A second 401 is returned as is. Pass a second argument to read the refusal from an answer that is not a `Response`, as in `withToken(send, answer => answer.status === 401)`.
+- A 403 is not retried: a new token would carry the same scope.
+- `get()` returns the kept token, for a caller that handles the refusal itself.
+
+On LemonLDAP, the client needs the client credentials grant allowed, and the scope among the scopes it may ask for.
 
 ## Tests
 
