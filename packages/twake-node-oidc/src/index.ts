@@ -29,6 +29,11 @@ export {
   type ClientTokensOptions
 } from './client-tokens.js'
 export type { ClientOptions } from './discovery.js'
+export {
+  connectServiceTokens,
+  type CheckServiceToken,
+  type ServiceToken
+} from './service-tokens.js'
 export { memoryAuthStore, type AuthStore } from './store.js'
 
 export interface Oidc {

@@ -1,5 +1,6 @@
 import type { Oidc } from './index.js'
 import type { Identity } from './provider.js'
+import type { ServiceToken } from './service-tokens.js'
 import { memoryAuthStore } from './store.js'
 
 export function anIdentity(overrides: Partial<Identity> = {}): Identity {
@@ -12,6 +13,17 @@ export function anIdentity(overrides: Partial<Identity> = {}): Identity {
     expiresAt: new Date(Date.now() + 300_000),
     organizationId: 'org-1',
     organizationRole: 'member',
+    ...overrides
+  }
+}
+
+export function aServiceToken(
+  overrides: Partial<ServiceToken> = {}
+): ServiceToken {
+  return {
+    clientId: 'twake-dashboard',
+    scopes: [],
+    expiresAt: new Date(Date.now() + 300_000),
     ...overrides
   }
 }

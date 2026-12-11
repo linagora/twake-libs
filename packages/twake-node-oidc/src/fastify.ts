@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { TooManyNewTokensError } from './authenticator.js'
 import type { Oidc } from './index.js'
 import type { Identity } from './provider.js'
+import type { CheckServiceToken, ServiceToken } from './service-tokens.js'
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -27,6 +28,19 @@ function unauthorized(reply: FastifyReply, error: string | null): FastifyReply {
     .code(401)
     .header('www-authenticate', error ? `Bearer error="${error}"` : 'Bearer')
     .send({ error: 'unauthorized' })
+}
+
+function unavailable(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  error: unknown
+): FastifyReply {
+  // A flood of made-up tokens: not one error report each.
+  if (error instanceof TooManyNewTokensError) {
+    request.log.warn(error.message)
+    reply.header('retry-after', RETRY_AFTER_S)
+  } else request.log.error({ err: error }, 'access token check failed')
+  return reply.code(503).send({ error: 'unavailable' })
 }
 
 export function bearerToken(request: FastifyRequest): string | null {
@@ -55,12 +69,7 @@ export function registerOidc(
     try {
       identity = await oidc.authenticate(token)
     } catch (error) {
-      // A flood of made-up tokens: not one error report each.
-      if (error instanceof TooManyNewTokensError) {
-        request.log.warn(error.message)
-        reply.header('retry-after', RETRY_AFTER_S)
-      } else request.log.error({ err: error }, 'access token check failed')
-      return reply.code(503).send({ error: 'unavailable' })
+      return unavailable(request, reply, error)
     }
     if (!identity) return unauthorized(reply, 'invalid_token')
     request.identity = identity
@@ -104,4 +113,29 @@ export function registerOidc(
   })
 
   return requireIdentity
+}
+
+// A preHandler that lets a request through when its bearer token is a
+// service's token carrying one of `scopes`.
+export function requireServiceScope(
+  checkServiceToken: CheckServiceToken,
+  scopes: readonly string[]
+): RequireIdentity {
+  return async (request, reply) => {
+    const token = bearerToken(request)
+    if (!token) return unauthorized(reply, null)
+    let serviceToken: ServiceToken | null
+    try {
+      serviceToken = await checkServiceToken(token)
+    } catch (error) {
+      return unavailable(request, reply, error)
+    }
+    if (!serviceToken) return unauthorized(reply, 'invalid_token')
+    if (!scopes.some(scope => serviceToken.scopes.includes(scope))) {
+      return reply
+        .code(403)
+        .header('www-authenticate', 'Bearer error="insufficient_scope"')
+        .send({ error: 'forbidden' })
+    }
+  }
 }

@@ -1,6 +1,6 @@
 # twake-node-oidc
 
-Checks the SSO access tokens a Twake Node backend receives, and ends sessions on the SSO's back-channel logout. Also gets the backend its own tokens to call another service.
+Checks the SSO access tokens a Twake Node backend receives, and ends sessions on the SSO's back-channel logout. Also gets the backend its own tokens to call another service, and checks the tokens other services call it with.
 
 ## Requirements
 
@@ -105,15 +105,60 @@ const response = await quotaTokens.withToken(token =>
 
 On LemonLDAP, the client needs the client credentials grant allowed, and the scope among the scopes it may ask for.
 
+### Being called by a service
+
+```ts
+import { connectServiceTokens } from '@linagora/twake-node-oidc'
+import { requireServiceScope } from '@linagora/twake-node-oidc/fastify'
+
+const checkServiceToken = await connectServiceTokens({
+  issuer: new URL(process.env.OIDC_ISSUER),
+  clientId: 'twake-quota',
+  clientSecret: process.env.OIDC_CLIENT_SECRET
+})
+
+app.put(
+  '/organizations/:id/limits',
+  {
+    preHandler: requireServiceScope(checkServiceToken, ['twake-quota:operator'])
+  },
+  handler
+)
+```
+
+`requireServiceScope` lets a request through when its token carries one of the scopes, and answers:
+
+- 401 with `WWW-Authenticate: Bearer` when there is no bearer token, and `Bearer error="invalid_token"` when the token is inactive, expired or has no `exp`.
+- 403 with `Bearer error="insufficient_scope"` when the token lacks every scope given.
+- 503 when the SSO cannot be reached, or with `Retry-After: 1` when too many unknown tokens wait, as for user tokens.
+
+Introspection is cached, shared and bounded as for user tokens (see above). `checkServiceToken` resolves to the token's `clientId`, `scopes` and `expiresAt`, or null, for a service that checks scopes itself.
+
+Any active token holding the scope passes, a user's included, so give the scope only to the service clients meant to call.
+
 ## Tests
 
 `@linagora/twake-node-oidc/testing` stands in for the SSO in route tests:
 
 ```ts
-import { anIdentity, fakeOidc } from '@linagora/twake-node-oidc/testing'
+import {
+  anIdentity,
+  aServiceToken,
+  fakeOidc
+} from '@linagora/twake-node-oidc/testing'
 
 const requireIdentity = registerOidc(
   app,
   fakeOidc(token => (token === 'alice' ? anIdentity() : null))
+)
+
+const requireOperator = requireServiceScope(
+  token =>
+    Promise.resolve(
+      token === 'dashboard'
+        ? aServiceToken({ scopes: ['twake-quota:operator'] })
+        : null
+    ),
+  ['twake-quota:operator']
 )
 ```

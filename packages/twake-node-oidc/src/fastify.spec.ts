@@ -5,10 +5,11 @@ import Fastify, {
 import { describe, expect, it, vi, type Mock } from 'vitest'
 
 import { TooManyNewTokensError, type Authenticate } from './authenticator.js'
-import { identityOf, registerOidc } from './fastify.js'
+import { identityOf, registerOidc, requireServiceScope } from './fastify.js'
 import type { IdentityProvider } from './provider.js'
+import type { CheckServiceToken } from './service-tokens.js'
 import type { AuthStore } from './store.js'
-import { anIdentity } from './testing.js'
+import { anIdentity, aServiceToken } from './testing.js'
 
 async function setUp(
   authenticate: Authenticate = () => Promise.resolve(anIdentity()),
@@ -159,5 +160,79 @@ describe('back-channel logout', () => {
     const response = await logout(app, 'a=1', '/echo')
 
     expect(response.statusCode).toBe(415)
+  })
+})
+
+describe('requireServiceScope', () => {
+  async function setUpService(
+    checkServiceToken: CheckServiceToken
+  ): Promise<FastifyInstance> {
+    const app = Fastify()
+    app.get(
+      '/limits',
+      {
+        preHandler: requireServiceScope(checkServiceToken, [
+          'twake-quota:operator',
+          'twake-quota:admin-panel'
+        ])
+      },
+      () => ({ ok: true })
+    )
+    await app.ready()
+    return app
+  }
+
+  function get(
+    app: FastifyInstance,
+    token?: string
+  ): Promise<LightMyRequestResponse> {
+    return app.inject({
+      method: 'GET',
+      url: '/limits',
+      headers: token ? { authorization: `Bearer ${token}` } : {}
+    })
+  }
+
+  it('lets a token with one of the scopes through', async () => {
+    const app = await setUpService(() =>
+      Promise.resolve(aServiceToken({ scopes: ['twake-quota:admin-panel'] }))
+    )
+
+    const response = await get(app, 'token')
+
+    expect(response.statusCode).toBe(200)
+  })
+
+  it('answers 403 to a token without the scope', async () => {
+    const app = await setUpService(() =>
+      Promise.resolve(aServiceToken({ scopes: ['openid'] }))
+    )
+
+    const response = await get(app, 'token')
+
+    expect(response.statusCode).toBe(403)
+    expect(response.headers['www-authenticate']).toBe(
+      'Bearer error="insufficient_scope"'
+    )
+  })
+
+  it.each([
+    ['no token', undefined, 'Bearer'],
+    ['a refused token', 'token', 'Bearer error="invalid_token"']
+  ])('answers 401 to %s', async (_case, token, challenge) => {
+    const app = await setUpService(() => Promise.resolve(null))
+
+    const response = await get(app, token)
+
+    expect(response.statusCode).toBe(401)
+    expect(response.headers['www-authenticate']).toBe(challenge)
+  })
+
+  it('answers 503 when the SSO is down', async () => {
+    const app = await setUpService(() => Promise.reject(new Error('down')))
+
+    const response = await get(app, 'token')
+
+    expect(response.statusCode).toBe(503)
   })
 })
