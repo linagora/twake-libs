@@ -1,3 +1,11 @@
+# @linagora/twake-app-skeleton [2.1.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-app-skeleton@2.0.0...@linagora/twake-app-skeleton@2.1.0) (2026-12-14)
+
+
+### Features
+
+* **twake-app-skeleton:** Add the skeleton of the Twake Calendar event form ([#112](https://github.com/linagora/twake-libs/issues/112)) ([90b4dd0](https://github.com/linagora/twake-libs/commit/90b4dd07468b3cf692634da7e5b5975d41fb9ebe))
+* **twake-app-skeleton:** Let the Mail composer skeleton close ([#115](https://github.com/linagora/twake-libs/issues/115)) ([bdc9278](https://github.com/linagora/twake-libs/commit/bdc9278a0232c68b77973e0822fee593ae976359))
+
 # @linagora/twake-app-skeleton [2.0.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-app-skeleton@1.0.1...@linagora/twake-app-skeleton@2.0.0) (2026-12-11)
 
 
