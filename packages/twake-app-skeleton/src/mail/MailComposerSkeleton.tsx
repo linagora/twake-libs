@@ -19,6 +19,7 @@ import {
   Avatar,
   Box,
   Chip,
+  IconButton,
   nameToColor,
   Typography,
   type SxProps,
@@ -133,6 +134,16 @@ const BUTTON_SX = {
 
 const CLOSE_SX = { ...BUTTON_SX, width: 32, height: 32 } as const
 
+// The close button once it works: the same place, in the colour of an action
+const CLOSE_BUTTON_SX = { width: 32, height: 32, flexShrink: 0 } as const
+
+const CLOSE_BUTTON_MOBILE_SX = {
+  width: 40,
+  height: 40,
+  flexShrink: 1,
+  minWidth: 0
+} as const
+
 // On a narrow phone (320px) the buttons of the top bar shrink to fit
 const BUTTON_MOBILE_SX = { ...BUTTON_SX, flexShrink: 1, minWidth: 0 } as const
 
@@ -165,6 +176,8 @@ export interface MailComposerSkeletonLabels {
   send: string
   /** The text in the body of the composer while it loads: "Loading..." */
   loading: string
+  /** The label of the close button, needed with `onClose`: "Close" */
+  close?: string
 }
 
 export interface MailComposerSkeletonProps {
@@ -182,6 +195,12 @@ export interface MailComposerSkeletonProps {
   subject?: string
   /** The layout Twake Mail takes on a phone: its actions in a top bar */
   isMobile?: boolean
+  /**
+   * Makes the close button of the composer work, labelled `labels.close`:
+   * the only control of the skeleton. Without it, the button is greyed as
+   * the others and the host draws its own
+   */
+  onClose?: () => void
   'data-testid'?: string
 }
 
@@ -196,7 +215,7 @@ const Action = ({
   size = 20,
   sx = BUTTON_SX
 }: ActionProps): ReactElement => (
-  <Box sx={sx}>
+  <Box sx={sx} aria-hidden="true">
     <Icon icon={icon} size={size} />
   </Box>
 )
@@ -229,9 +248,38 @@ const Recipient = ({ to }: { to: string }): ReactElement => (
   />
 )
 
-const MobileTopBar = (): ReactElement => (
+interface CloseProps {
+  onClose?: () => void
+  label?: string
+  isMobile: boolean
+}
+
+// Where Mail draws its close button: a greyed icon, or a real button
+const Close = ({ onClose, label, isMobile }: CloseProps): ReactElement => {
+  const size = isMobile ? 24 : 16
+  if (!onClose) {
+    return (
+      <Action
+        icon={Cross}
+        size={size}
+        sx={isMobile ? BUTTON_MOBILE_SX : CLOSE_SX}
+      />
+    )
+  }
+  return (
+    <IconButton
+      aria-label={label}
+      onClick={onClose}
+      sx={isMobile ? CLOSE_BUTTON_MOBILE_SX : CLOSE_BUTTON_SX}
+    >
+      <Icon icon={Cross} size={size} />
+    </IconButton>
+  )
+}
+
+const MobileTopBar = ({ close }: { close: ReactElement }): ReactElement => (
   <Box sx={TOP_BAR_SX}>
-    <Action icon={Cross} size={24} sx={BUTTON_MOBILE_SX} />
+    {close}
     <Box sx={SPACER_SX} />
     <Action icon={Assistant} sx={BUTTON_MOBILE_SX} />
     <Action icon={FormatSize} size={28} sx={BUTTON_MOBILE_SX} />
@@ -244,7 +292,7 @@ const MobileTopBar = (): ReactElement => (
 )
 
 const DesktopToolbar = ({ send }: { send: string }): ReactElement => (
-  <Box sx={TOOLBAR_SX}>
+  <Box sx={TOOLBAR_SX} aria-hidden="true">
     <Action icon={FormatSize} size={24} />
     <Action icon={Attachment} />
     <Action icon={ImageIcon} />
@@ -271,14 +319,15 @@ const DesktopToolbar = ({ send }: { send: string }): ReactElement => (
  * and on mobile (actions in a top bar), every control greyed, so that the
  * composer takes its place without a jump. The emoji button of Twake Mail is
  * left out: its icon is not in @linagora/twake-icons. It fills its box and is
- * hidden from assistive technologies: the host says that the composer is
- * loading.
+ * hidden from assistive technologies, but for its close button when
+ * `onClose` makes it work: the host says that the composer is loading.
  */
 export function MailComposerSkeleton({
   labels,
   to,
   subject,
   isMobile = false,
+  onClose,
   'data-testid': testId
 }: MailComposerSkeletonProps): ReactElement {
   const recipients = (Array.isArray(to) ? to : [to]).filter(
@@ -289,19 +338,23 @@ export function MailComposerSkeleton({
     isMobile ? SHOWN_RECIPIENTS_MOBILE : SHOWN_RECIPIENTS
   )
   const hidden = recipients.length - shown.length
+  const close = (
+    <Close onClose={onClose} label={labels.close} isMobile={isMobile} />
+  )
+  // Each part is hidden from assistive technologies, the close button aside
   return (
-    <Box sx={ROOT_SX} aria-hidden="true" data-testid={testId}>
+    <Box sx={ROOT_SX} data-testid={testId}>
       {isMobile ? (
-        <MobileTopBar />
+        <MobileTopBar close={close} />
       ) : (
         <Box sx={HEADER_SX}>
-          <Typography variant="h6" sx={TITLE_SX}>
+          <Typography variant="h6" sx={TITLE_SX} aria-hidden="true">
             {subject || labels.title}
           </Typography>
-          <Action icon={Cross} size={16} sx={CLOSE_SX} />
+          {close}
         </Box>
       )}
-      <Box sx={RECIPIENT_SX}>
+      <Box sx={RECIPIENT_SX} aria-hidden="true">
         {shown.map((recipient, index) => (
           // The same address may come twice: the key is its place
           <Recipient key={index} to={recipient} />
@@ -312,12 +365,12 @@ export function MailComposerSkeleton({
           </Typography>
         ) : null}
       </Box>
-      <Box sx={SUBJECT_SX}>
+      <Box sx={SUBJECT_SX} aria-hidden="true">
         <Typography sx={computeSubjectSx(isMobile, Boolean(subject))}>
           {subject || labels.subject}
         </Typography>
       </Box>
-      <Box sx={BODY_SX}>
+      <Box sx={BODY_SX} aria-hidden="true">
         <Typography variant="body2" sx={LOADING_SX}>
           {labels.loading}
         </Typography>
