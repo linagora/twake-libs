@@ -51,7 +51,7 @@ The close button stays the host's: the skeleton has none.
 
 ## Twake Mail
 
-`MailComposerSkeleton` is the Twake Mail composer while it loads, as the intent `CREATE io.cozy.mails` shows it: the title, a chip per recipient (`to`: one address or a list; past three, one on a phone, a counter of the others, "+2"), the subject, a grey loading text in the body (`labels.loading`) and the actions, each control greyed. With a `subject`, it is written in the subject line and as the title, as Mail does; without one, the subject line shows its placeholder and the title `labels.title`. On a phone (`isMobile`) a top bar of actions replaces the title, as in Mail: the subject is only in the subject line. It fills its box, draws on `background.paper` (white, as the composer of Mail), and is hidden from assistive technologies: the host says that the composer is loading. The emoji button of Mail is left out: its icon is not in `@linagora/twake-icons`. It needs `@linagora/twake-icons` 2.17.0 or later.
+`MailComposerSkeleton` is the Twake Mail composer while it loads, as the intent `CREATE io.cozy.mails` shows it: the title, a chip per recipient (`to`: one address or a list; past three, one on a phone, a counter of the others, "+2"), the subject, a grey loading text in the body (`labels.loading`) and the actions, each control greyed. With a `subject`, it is written in the subject line and as the title, as Mail does; without one, the subject line shows its placeholder and the title `labels.title`. On a phone (`isMobile`) a top bar of actions replaces the title, as in Mail: the subject is only in the subject line. It fills its box, draws on `background.paper` (white, as the composer of Mail), and is hidden from assistive technologies: the host says that the composer is loading. With `onClose`, its close button works and is the only control assistive technologies reach, labelled `labels.close`: the host no longer draws its own over it. Without it, the button is greyed as the others. The emoji button of Mail is left out: its icon is not in `@linagora/twake-icons`. It needs `@linagora/twake-icons` 2.17.0 or later.
 
 The library has no translations: pass the texts in the user's language.
 
@@ -62,6 +62,7 @@ interface ComposerLoadingProps {
   to: string[]
   subject?: string
   isMobile: boolean
+  onClose: () => void
   t: (key: string) => string
 }
 
@@ -69,6 +70,7 @@ const ComposerLoading = ({
   to,
   subject,
   isMobile,
+  onClose,
   t
 }: ComposerLoadingProps): React.ReactElement => (
   <MailComposerSkeleton
@@ -79,8 +81,10 @@ const ComposerLoading = ({
       title: t('newMessage'),
       subject: t('subject'),
       send: t('send'),
-      loading: t('loading')
+      loading: t('loading'),
+      close: t('close')
     }}
+    onClose={onClose}
   />
 )
 ```

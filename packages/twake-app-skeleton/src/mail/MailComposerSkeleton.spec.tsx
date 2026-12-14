@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { TwakeMuiThemeProvider } from '@linagora/twake-mui'
 
@@ -27,13 +27,26 @@ const renderSkeleton = (isMobile = false): HTMLElement => {
   return screen.getByTestId('mail-skeleton')
 }
 
+// The texts of the skeleton that assistive technologies would read
+const readTexts = (skeleton: HTMLElement): string[] => {
+  const texts: string[] = []
+  const walker = document.createTreeWalker(skeleton, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent?.trim()
+    if (text && !node.parentElement?.closest('[aria-hidden="true"]')) {
+      texts.push(text)
+    }
+  }
+  return texts
+}
+
 describe('MailComposerSkeleton', () => {
   it.each([false, true])(
     'is hidden from assistive technologies and takes no focus (mobile: %s)',
     isMobile => {
       const skeleton = renderSkeleton(isMobile)
 
-      expect(skeleton).toHaveAttribute('aria-hidden', 'true')
+      expect(readTexts(skeleton)).toEqual([])
       expect(
         skeleton.querySelectorAll('button, a, input, [tabindex]')
       ).toHaveLength(0)
@@ -141,4 +154,46 @@ describe('MailComposerSkeleton with many recipients', () => {
 
     expect(screen.queryByText(/^\+\d+$/)).toBe(null)
   })
+})
+
+describe('MailComposerSkeleton with onClose', () => {
+  const renderClosable = (
+    isMobile: boolean,
+    onClose: () => void
+  ): HTMLElement => {
+    render(
+      <TwakeMuiThemeProvider>
+        <MailComposerSkeleton
+          data-testid="mail-skeleton"
+          labels={{ ...LABELS, close: 'Close' }}
+          to="alice@example.com"
+          isMobile={isMobile}
+          onClose={onClose}
+        />
+      </TwakeMuiThemeProvider>
+    )
+    return screen.getByTestId('mail-skeleton')
+  }
+
+  it.each([false, true])(
+    'closes with its close button (mobile: %s)',
+    isMobile => {
+      const onClose = vi.fn()
+      renderClosable(isMobile, onClose)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+      expect(onClose).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  it.each([false, true])(
+    'gives assistive technologies nothing but the close button (mobile: %s)',
+    isMobile => {
+      const skeleton = renderClosable(isMobile, vi.fn())
+
+      expect(readTexts(skeleton)).toEqual([])
+      expect(screen.getAllByRole('button')).toHaveLength(1)
+    }
+  )
 })
