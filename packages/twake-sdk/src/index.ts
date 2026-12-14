@@ -17,3 +17,26 @@ export type {
   SdkStatus,
   Shortcut
 } from './types.js'
+export {
+  createNotificationsClient,
+  NotificationsError
+} from './notifications/http.js'
+export type {
+  ActionState,
+  ChannelPreference,
+  MailFrequency,
+  MailPreference,
+  Notification,
+  NotificationFilters,
+  NotificationObject,
+  NotificationPage,
+  NotificationPriority,
+  NotificationsClient,
+  NotificationsClientOptions,
+  NotificationsEvent,
+  Person as NotificationPerson,
+  PreferenceChange,
+  PreferenceEvent,
+  Preferences,
+  PreferencesUpdate
+} from './notifications/types.js'
