@@ -55,6 +55,23 @@ The button is a plain icon button: it takes the colour of the bar it sits in, in
 
 `getFeedbackLabels(lang)` returns the texts of Sentry's form for `en`, `fr`, `de`, `es`, `it`, `ru` and `vi` (`fr-FR` reads as `fr`), English for any other language. The button reads the language from the `I18n` of the app.
 
+## Source maps
+
+`@linagora/twake-feedback/rsbuild` gives an Rsbuild plugin that uploads the source maps of a production build to Sentry, then deletes them from the output. It needs `@sentry/bundler-plugins` (`^11.27.0`) in the app's dev dependencies.
+
+```ts
+import { pluginSentrySourceMaps } from '@linagora/twake-feedback/rsbuild'
+
+export default defineConfig({
+  plugins: [pluginReact(), pluginSentrySourceMaps({ release })]
+})
+```
+
+- `release` must be the `release` the app gives to `Sentry.init`: Sentry applies the maps to that release only.
+- The upload runs when `SENTRY_URL`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` are set. The token is an organization token of Sentry (scope `org:ci`), or a personal one with `project:releases` and `org:read`.
+- Without one of them the build makes no source map and logs a warning, so forks and local builds still pass. A failed upload (Sentry out of reach, token refused) logs a warning too, and the build goes on.
+- The maps are hidden: the bundle has no `sourceMappingURL` comment, and no map is left to serve.
+
 ## Accessibility
 
 - The button is a native `button` named "Something wrong?" (`aria-label`), described by a tooltip on hover and keyboard focus, reachable with the keyboard
