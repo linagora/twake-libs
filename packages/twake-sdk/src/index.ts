@@ -21,6 +21,10 @@ export {
   createNotificationsClient,
   NotificationsError
 } from './notifications/http.js'
+export {
+  createMemoryNotifications,
+  type MemoryNotificationsClient
+} from './notifications/memory.js'
 export type {
   ActionState,
   ChannelPreference,
