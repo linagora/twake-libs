@@ -58,11 +58,11 @@ const HEADING_SX = {
   ...ELLIPSIS_SX,
   fontSize: 24,
   fontWeight: 600,
-  lineHeight: '32px',
+  lineHeight: 1.333,
   letterSpacing: 'normal'
 } as const
 
-// An IconButton of size xsmall
+// An IconButton of size xsmall, disabled
 const CLOSE_SX = {
   display: 'flex',
   alignItems: 'center',
@@ -70,7 +70,7 @@ const CLOSE_SX = {
   flexShrink: 0,
   width: 34,
   height: 34,
-  color: 'text.secondary'
+  color: 'action.disabled'
 } as const
 
 // A frame shorter than the form cuts it, the actions stay at the bottom
@@ -83,6 +83,8 @@ const BODY_SX = {
   overflow: 'hidden'
 } as const
 
+// The fields of the form, as disabled TextFields of twake-mui: they cannot be
+// typed in yet
 const FIELD_SX = {
   display: 'flex',
   alignItems: 'center',
@@ -90,8 +92,9 @@ const FIELD_SX = {
   // 16px with the border
   px: '15px',
   border: 1,
-  borderColor: 'border.main',
-  borderRadius: radius.sm
+  borderColor: 'action.disabled',
+  borderRadius: radius.sm,
+  bgcolor: 'background.contrast'
 } as const
 
 // A dense TextField of size small, of size medium on a phone
@@ -110,7 +113,7 @@ const PARTICIPANTS_ICON_SX = {
   display: 'flex',
   flexShrink: 0,
   mr: 2,
-  color: 'action.active'
+  color: 'action.disabled'
 } as const
 
 const PARTICIPANTS_ICON_MOBILE_SX = { ...PARTICIPANTS_ICON_SX, mr: '13px' }
@@ -121,10 +124,11 @@ const FIELD_VALUE_SX = {
   fontSize: 16,
   fontWeight: 400,
   lineHeight: '23px',
-  letterSpacing: -0.15
+  letterSpacing: -0.15,
+  color: 'text.disabled'
 } as const
 
-// The opacity MUI gives a placeholder
+// The opacity MUI gives a placeholder, disabled too
 const PLACEHOLDER_SX = { ...FIELD_VALUE_SX, opacity: 0.42 } as const
 
 const ROW_SX = {
@@ -154,11 +158,11 @@ const DATE_ROW_SX = {
   py: 1
 } as const
 
-// Calendar draws the clock 4px above the middle of the date (the icon is
+// Calendar draws the clock 3px above the middle of the date (the icon is
 // inline in its box, which the descent of the line makes taller)
 const DATE_ICON_SX = {
   ...ROW_ICON_SX,
-  mb: 1,
+  mb: '6px',
   color: 'text.secondary'
 } as const
 
@@ -193,7 +197,7 @@ const CAPTION_SX = {
   ...ELLIPSIS_SX,
   fontSize: 12,
   fontWeight: 500,
-  lineHeight: '16px',
+  lineHeight: 1.333,
   letterSpacing: 0.5
 } as const
 
@@ -202,7 +206,7 @@ const CAPTION_BAR_SX = { flexShrink: 0 } as const
 const CALENDAR_TEXT_SX = {
   ...ROW_LABEL_SX,
   fontWeight: 400,
-  lineHeight: '20px',
+  lineHeight: 1.429,
   letterSpacing: 0.25
 } as const
 
@@ -227,7 +231,7 @@ const BUTTON_TEXT_SX = {
   letterSpacing: 0.1
 } as const
 
-// A text Button with a start icon
+// A text Button with a start icon, disabled: the form cannot be used yet
 const MORE_SX = {
   ...BUTTON_TEXT_SX,
   display: 'flex',
@@ -237,12 +241,12 @@ const MORE_SX = {
   gap: 1,
   pl: 0.5,
   pr: 1,
-  color: 'primary.main'
+  color: 'action.disabled'
 } as const
 
 const MORE_ICON_SX = { display: 'flex', flexShrink: 0 } as const
 
-// A contained Button
+// A contained Button, disabled
 const SAVE_SX = {
   ...BUTTON_TEXT_SX,
   display: 'flex',
@@ -253,8 +257,8 @@ const SAVE_SX = {
   height: 40,
   px: 3,
   borderRadius: radius.pill,
-  bgcolor: 'primary.main',
-  color: 'primary.contrastText'
+  bgcolor: 'action.disabledBackground',
+  color: 'action.disabled'
 } as const
 
 export interface CalendarEventSkeletonLabels {
