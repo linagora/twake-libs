@@ -1,79 +1,118 @@
 import React, { useId, type ReactElement, type ReactNode } from 'react'
 
-// The icons of the loading state that @linagora/twake-icons does not have,
-// as drawn in the design: the lines of the description, and the app icons of
-// Visio and Drive greyed
+// The icons of the form of Twake Calendar, as it draws them: the Material
+// icons of @mui/icons-material (MIT), not a dependency of this package, and
+// the app icon of Twake Visio (icon-camera.svg of Calendar). The Drive icon
+// is the one of @linagora/twake-icons, as in Calendar.
 
-const APP_ICON_SIZE = 18
-
-const SHADOW_STYLE = {
-  filter: 'drop-shadow(0 0.2px 0.5px rgb(0 0 0 / 10%))'
-} as const
-
-/** The lines of text of the description */
-export const DescriptionLines = (): ReactElement => (
-  <svg width={24} height={24} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M3 18H15V16H3V18ZM3 6V8H21V6H3ZM3 13H21V11H3V13Z" />
-  </svg>
-)
-
-interface GreyAppIconProps {
-  tile: string
+interface MaterialIconProps {
+  size?: number
   children: ReactNode
 }
 
-const GreyAppIcon = ({ tile, children }: GreyAppIconProps): ReactElement => {
-  // Several icons on the page: each has its own gradient
+const MaterialIcon = ({
+  size = 24,
+  children
+}: MaterialIconProps): ReactElement => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    focusable="false"
+  >
+    {children}
+  </svg>
+)
+
+/** AccessTime, the date */
+export const ClockIcon = (): ReactElement => (
+  <MaterialIcon>
+    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2M12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8" />
+    <path d="M12.5 7H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+  </MaterialIcon>
+)
+
+/** PeopleOutlineOutlined, the participants */
+export const PeopleIcon = (): ReactElement => (
+  <MaterialIcon size={20}>
+    <path d="M9 13.75c-2.34 0-7 1.17-7 3.5V19h14v-1.75c0-2.33-4.66-3.5-7-3.5M4.34 17c.84-.58 2.87-1.25 4.66-1.25s3.82.67 4.66 1.25zM9 12c1.93 0 3.5-1.57 3.5-3.5S10.93 5 9 5 5.5 6.57 5.5 8.5 7.07 12 9 12m0-5c.83 0 1.5.67 1.5 1.5S9.83 10 9 10s-1.5-.67-1.5-1.5S8.17 7 9 7m7.04 6.81c1.16.84 1.96 1.96 1.96 3.44V19h4v-1.75c0-2.02-3.5-3.17-5.96-3.44M15 12c1.93 0 3.5-1.57 3.5-3.5S16.93 5 15 5c-.54 0-1.04.13-1.5.35.63.89 1 1.98 1 3.15s-.37 2.26-1 3.15c.46.22.96.35 1.5.35" />
+  </MaterialIcon>
+)
+
+/** Notes, the description */
+export const NotesIcon = (): ReactElement => (
+  <MaterialIcon>
+    <path d="M3 18h12v-2H3zM3 6v2h18V6zm0 7h18v-2H3z" />
+  </MaterialIcon>
+)
+
+/** LocationOnOutlined, the location */
+export const LocationIcon = (): ReactElement => (
+  <MaterialIcon>
+    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7M7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9" />
+    <circle cx="12" cy="9" r="2.5" />
+  </MaterialIcon>
+)
+
+/** SquareRounded, in the colour of the calendar */
+export const CalendarColorIcon = (): ReactElement => (
+  <MaterialIcon>
+    <path d="M3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2" />
+  </MaterialIcon>
+)
+
+/** Add, the button of the other fields */
+export const AddIcon = (): ReactElement => (
+  <MaterialIcon size={20}>
+    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" />
+  </MaterialIcon>
+)
+
+/** Close */
+export const CloseIcon = (): ReactElement => (
+  <MaterialIcon>
+    <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+  </MaterialIcon>
+)
+
+const VISIO_TILE =
+  'M22.0499 0.717773H11.1859C5.34937 0.717773 0.61792 5.44923 0.61792 11.2858V22.1498C0.61792 27.9863 5.34937 32.7178 11.1859 32.7178H22.0499C27.8865 32.7178 32.6179 27.9863 32.6179 22.1498V11.2858C32.6179 5.44923 27.8865 0.717773 22.0499 0.717773Z'
+
+const VISIO_SHADOW_STYLE = {
+  filter: 'drop-shadow(0 0.52px 1.3px rgb(0 0 0 / 10%))'
+} as const
+
+/** The app icon of Twake Visio */
+export const VisioIcon = (): ReactElement => {
+  // Several skeletons on the page: each has its own gradient
   const gradientId = useId()
   return (
     <svg
-      width={APP_ICON_SIZE}
-      height={APP_ICON_SIZE}
-      viewBox="0 0 18 18"
+      width={18}
+      height={18}
+      viewBox="0 0 33 33"
       fill="none"
+      focusable="false"
     >
       <defs>
         <linearGradient
           id={gradientId}
-          x1="2.38"
-          y1="16.19"
-          x2="20.27"
-          y2="-2.23"
+          x1="4.37102"
+          y1="29.6819"
+          x2="37.1698"
+          y2="-4.09598"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0.238" stopColor="#CDCDCD" />
-          <stop offset="1" stopColor="#F5F5F3" />
+          <stop offset="0.23798" stopColor="#50C750" />
+          <stop offset="1" stopColor="#EBFF00" />
         </linearGradient>
       </defs>
-      <path d={tile} fill={`url(#${gradientId})`} />
-      <g fill="white" style={SHADOW_STYLE}>
-        {children}
+      <path d={VISIO_TILE} fill={`url(#${gradientId})`} />
+      <g fill="white" style={VISIO_SHADOW_STYLE}>
+        <path d="M6 15.4109C6 13.3732 6 12.3543 6.38366 11.576C6.72113 10.8914 7.25962 10.3348 7.92195 9.98592C8.67492 9.58936 9.66061 9.58936 11.632 9.58936H16.208C18.1794 9.58936 19.1651 9.58936 19.918 9.98592C20.5804 10.3348 21.1189 10.8914 21.4563 11.576C21.84 12.3543 21.84 13.3732 21.84 15.4109V18.3217C21.84 20.3594 21.84 21.3783 21.4563 22.1566C21.1189 22.8412 20.5804 23.3978 19.918 23.7466C19.1651 24.1432 18.1794 24.1432 16.208 24.1432H11.632C9.66061 24.1432 8.67492 24.1432 7.92195 23.7466C7.25962 23.3978 6.72113 22.8412 6.38366 22.1566C6 21.3783 6 20.3594 6 18.3217V15.4109Z" />
+        <path d="M23.6 14.5753C23.6 14.4161 23.6 14.3365 23.623 14.2659C23.6434 14.2034 23.6767 14.1462 23.7206 14.0983C23.7702 14.0442 23.8382 14.0069 23.9743 13.9324L25.9326 12.8595C26.6148 12.4858 26.9559 12.299 27.2342 12.3366C27.477 12.3694 27.6957 12.5054 27.8375 12.7119C28 12.9484 28 13.3474 28 14.1455V19.5871C28 20.3851 28 20.7841 27.8375 21.0207C27.6957 21.2271 27.477 21.3631 27.2342 21.396C26.9559 21.4336 26.6148 21.2467 25.9326 20.873L23.9743 19.8002C23.8382 19.7256 23.7702 19.6884 23.7206 19.6342C23.6767 19.5864 23.6434 19.5292 23.623 19.4667C23.6 19.396 23.6 19.3164 23.6 19.1572V14.5753Z" />
       </g>
     </svg>
   )
 }
-
-const TILE =
-  'M12.0273 0.391636H6.10145C2.91788 0.391636 0.337091 2.97243 0.337091 6.156V12.0818C0.337091 15.2654 2.91788 17.8462 6.10145 17.8462H12.0273C15.2108 17.8462 17.7916 15.2654 17.7916 12.0818V6.156C17.7916 2.97243 15.2108 0.391636 12.0273 0.391636Z'
-
-/** The app icon of Twake Visio, greyed */
-export const GreyVisio = (): ReactElement => (
-  <GreyAppIcon tile={TILE}>
-    <g transform="translate(0.337 0.392)">
-      <path d="M2.93568 8.01443C2.93568 6.90296 2.93568 6.3472 3.14495 5.92267C3.32902 5.54925 3.62275 5.24565 3.98402 5.05535C4.39473 4.83905 4.93238 4.83905 6.00768 4.83905H8.50368C9.57899 4.83905 10.1166 4.83905 10.5273 5.05535C10.8886 5.24565 11.1824 5.54925 11.3664 5.92267C11.5757 6.3472 11.5757 6.90296 11.5757 8.01443V9.60214C11.5757 10.7136 11.5757 11.2694 11.3664 11.6939C11.1824 12.0673 10.8886 12.3709 10.5273 12.5612C10.1166 12.7775 9.57899 12.7775 8.50368 12.7775H6.00768C4.93238 12.7775 4.39473 12.7775 3.98402 12.5612C3.62275 12.3709 3.32902 12.0673 3.14495 11.6939C2.93568 11.2694 2.93568 10.7136 2.93568 9.60214V8.01443Z" />
-      <path d="M12.5357 7.55865C12.5357 7.47181 12.5357 7.4284 12.5482 7.38989C12.5594 7.3558 12.5775 7.3246 12.6015 7.29847C12.6285 7.26896 12.6656 7.24861 12.7398 7.20798L13.808 6.62276C14.1801 6.41892 14.3662 6.31703 14.518 6.33754C14.6504 6.35543 14.7697 6.42961 14.847 6.54225C14.9357 6.67125 14.9357 6.88889 14.9357 7.32421V10.2924C14.9357 10.7276 14.9357 10.9453 14.847 11.0743C14.7697 11.1869 14.6504 11.2611 14.518 11.279C14.3662 11.2995 14.1801 11.1976 13.808 10.9938L12.7398 10.4086C12.6656 10.3679 12.6285 10.3476 12.6015 10.3181C12.5775 10.292 12.5594 10.2608 12.5482 10.2267C12.5357 10.1881 12.5357 10.1447 12.5357 10.0579V7.55865Z" />
-    </g>
-  </GreyAppIcon>
-)
-
-/** The app icon of Twake Drive, greyed */
-export const GreyDrive = (): ReactElement => (
-  <GreyAppIcon tile={TILE}>
-    <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M9.06 10.3162C9.06012 10.0316 9.01821 9.74853 8.93564 9.47618C8.87996 9.29518 8.80727 9.11985 8.71855 8.95255C8.58447 8.70163 8.41408 8.47188 8.21291 8.27073C7.77415 7.83176 7.20577 7.54566 6.59182 7.45473C6.45111 7.43412 6.30912 7.42355 6.16691 7.42309C5.88229 7.42315 5.59923 7.46524 5.32691 7.548C5.05511 7.63127 4.79679 7.75344 4.56 7.91073C4.08428 8.22852 3.71354 8.68031 3.49473 9.20891C3.33083 9.60408 3.25668 10.0307 3.27764 10.458C3.31316 11.1752 3.61403 11.8536 4.12178 12.3613C4.62953 12.8691 5.3079 13.1699 6.02509 13.2055C6.07236 13.2076 6.11964 13.2087 6.16691 13.2087H10.7956V10.3162H9.06Z"
-    />
-    <path d="M10.7951 13.2087C11.8692 13.2087 12.8994 12.782 13.6589 12.0225C14.4184 11.263 14.8451 10.2329 14.8451 9.15873C14.8451 8.0846 14.4184 7.05447 13.6589 6.29495C12.8994 5.53542 11.8692 5.10873 10.7951 5.10873C9.72096 5.10873 8.69083 5.53542 7.93131 6.29495C7.17179 7.05447 6.74509 8.0846 6.74509 9.15873C6.74509 10.2329 7.17179 11.263 7.93131 12.0225C8.69083 12.782 9.72096 13.2087 10.7951 13.2087Z" />
-  </GreyAppIcon>
-)

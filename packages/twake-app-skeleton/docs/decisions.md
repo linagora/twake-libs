@@ -17,3 +17,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-11
 - Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
 - Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.
+
+## 2026-12-15, [UI] The Calendar skeleton is the form of the intent at its size and in its colours
+
+- Decision: `CalendarEventSkeleton` takes its sizes, texts and colours from the form Twake Calendar shows in the frame of the intent `CREATE io.cozy.calendar.events` (`EmbeddedForm` of `EventModal`), measured at the width of the frame (570 px) and on a phone, not from the design: it draws on `background.default`, keeps the colours of the buttons (`primary.main`) and of the Visio and Drive icons, and draws the Material icons of Calendar (copied, as `@mui/icons-material` is no dependency of the package). Given the start of the event (`start`, `end`, `timeZone`, `locale`), it writes the date as Calendar does. Replaces, for Calendar, the greyed controls and the icons of `@linagora/twake-icons` of the entry of 2026-11-25.
+- Decided by: Eriikah, [linagora/twake-libs#116](https://github.com/linagora/twake-libs/issues/116)
+- Why: the skeleton should look like the intent that replaces it, with no jump in layout, spacing, type or colour, and show the date the form opens with.
+- Scope: the Calendar skeleton; the Drive and Mail skeletons are unchanged.

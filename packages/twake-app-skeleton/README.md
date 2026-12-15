@@ -91,7 +91,9 @@ const ComposerLoading = ({
 
 ## Twake Calendar
 
-`CalendarEventSkeleton` is the Twake Calendar form that creates an event while it loads, as the intent `CREATE io.cozy.calendar.events` shows it: the title, the date, the participants, the rows of the other fields and the actions, greyed. Pass the event the form opens with (`title`, `date`, `time`, `timezone`, already formatted): without a title, the field shows its placeholder; without the others, a grey bar takes their place. On a phone (`isMobile`) the margins are narrower and the button that expands the form is left out. It fills its box (570 × 604 px in the design), draws on `background.paper`, and is hidden from assistive technologies: the host says that the form is loading.
+`CalendarEventSkeleton` is the Twake Calendar form that creates an event while it loads, as the intent `CREATE io.cozy.calendar.events` shows it: the title, the date, the participants, the rows of the other fields and the actions, at the sizes and in the colours of the form, so that the form replaces it without a move. It draws on `background.default`, as Calendar draws the page of the intent, fills its box (570 × 624 px in the frame of the intent, 631 px high on a phone) and is hidden from assistive technologies: the host says that the form is loading.
+
+Pass the event the form opens with. With `start`, the skeleton writes its day, its hours and its time zone as Calendar does ("Tuesday, 15 December 2026", "16:00 - 17:00", "(UTC+1) Europe/Paris"): `end` defaults to an hour after the start, `timeZone` to the browser's, `locale` to English (Calendar speaks `en`, `fr`, `es`, `de`, `it`, `ru` and `vi`). A new event of Calendar starts at the next full hour and lasts an hour. Texts already written (`date`, `time`, `timezone`) take their place. Without a start, grey bars stand for the date. Without a `title`, the field shows its placeholder. In a frame narrower than 550 px (`isMobile`), the fields are taller, as in Calendar.
 
 The library has no translations: pass the texts in the user's language.
 
@@ -100,15 +102,26 @@ import { CalendarEventSkeleton } from '@linagora/twake-app-skeleton/calendar'
 
 interface EventLoadingProps {
   isMobile: boolean
+  lang: string
   t: (key: string) => string
+}
+
+// The next full hour, where Calendar starts a new event
+const nextHour = (): Date => {
+  const start = new Date()
+  start.setHours(start.getHours() + 1, 0, 0, 0)
+  return start
 }
 
 const EventLoading = ({
   isMobile,
+  lang,
   t
 }: EventLoadingProps): React.ReactElement => (
   <CalendarEventSkeleton
     isMobile={isMobile}
+    start={nextHour()}
+    locale={lang}
     labels={{
       heading: t('create'),
       title: t('addTitle'),
