@@ -1,3 +1,10 @@
+# @linagora/twake-feedback [2.1.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-feedback@2.0.0...@linagora/twake-feedback@2.1.0) (2026-12-15)
+
+
+### Features
+
+* **twake-feedback:** Upload Sentry source maps from the Rsbuild build ([#114](https://github.com/linagora/twake-libs/issues/114)) ([4f2bdac](https://github.com/linagora/twake-libs/commit/4f2bdacaeabda586929fb83b142366d15ad002a0))
+
 # @linagora/twake-feedback [2.0.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-feedback@1.1.4...@linagora/twake-feedback@2.0.0) (2026-12-10)
 
 

@@ -1,7 +1,7 @@
 {
   "name": "@linagora/twake-feedback",
   "type": "module",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Feedback button for a top bar and Sentry User Feedback wiring for Twake applications",
   "author": "Twake",
   "license": "MIT",
