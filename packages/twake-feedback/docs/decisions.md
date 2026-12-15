@@ -24,3 +24,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-11
 - Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
 - Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.
+
+## 2026-12-14, [Infra] The source maps upload from the app's build
+
+- Decision: `@linagora/twake-feedback/rsbuild` gives the Rsbuild plugin that uploads hidden source maps to Sentry during the production build, under the release the app gives to `Sentry.init`, then deletes them. Without the four `SENTRY_*` variables the build makes no map and warns.
+- Decided by: Crash-- (CTO), 2026-12-14
+- Why: the apps build their bundle inside their Dockerfile, and some release images are built outside GitHub Actions, so only the build itself sees every bundle that ships. One plugin keeps the release name, the hidden maps and their deletion the same in every app.
+- Scope: the build of the apps that report to Sentry: twake-space-chat, and twake-mail-frontend once it moves to twake-feedback 2.x (it keeps a copy of the plugin until then); no runtime code changes.
