@@ -89,6 +89,19 @@ const ComposerLoading = ({
 )
 ```
 
+## Twake Chat
+
+`ChatConversationSkeleton` fills an embedded chat frame while the conversation loads. It shows a conversation header, message and voice note placeholders, and a composer. Call, search, the conversation menu, the composer menu, and recording each have a circular loading placeholder. Pass the conversation name and localized composer placeholder when available. The host announces loading to assistive technologies.
+
+```tsx
+import { ChatConversationSkeleton } from '@linagora/twake-app-skeleton/chat'
+
+;<ChatConversationSkeleton
+  conversationName={conversationName}
+  messagePlaceholder={t('message')}
+/>
+```
+
 ## Twake Calendar
 
 `CalendarEventSkeleton` is the Twake Calendar form that creates an event while it loads, as the intent `CREATE io.cozy.calendar.events` shows it: the title, the date, the participants, the rows of the other fields and the actions, greyed. Pass the event the form opens with (`title`, `date`, `time`, `timezone`, already formatted): without a title, the field shows its placeholder; without the others, a grey bar takes their place. On a phone (`isMobile`) the margins are narrower and the button that expands the form is left out. It fills its box (570 × 604 px in the design), draws on `background.paper`, and is hidden from assistive technologies: the host says that the form is loading.

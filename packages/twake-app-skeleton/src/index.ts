@@ -4,6 +4,10 @@ export {
   type CalendarEventSkeletonProps
 } from './calendar/index.js'
 export {
+  ChatConversationSkeleton,
+  type ChatConversationSkeletonProps
+} from './chat/index.js'
+export {
   DrivePickerSkeleton,
   type DrivePickerSkeletonProps
 } from './drive/index.js'

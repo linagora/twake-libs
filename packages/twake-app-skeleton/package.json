@@ -24,6 +24,11 @@
       "import": "./dist/calendar/index.js",
       "default": "./dist/calendar/index.js"
     },
+    "./chat": {
+      "types": "./dist/chat/index.d.ts",
+      "import": "./dist/chat/index.js",
+      "default": "./dist/chat/index.js"
+    },
     "./drive": {
       "types": "./dist/drive/index.d.ts",
       "import": "./dist/drive/index.js",
