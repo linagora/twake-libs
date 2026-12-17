@@ -188,6 +188,16 @@ describe('MailComposerSkeleton with onClose', () => {
   )
 
   it.each([false, true])(
+    'leaves the icon of its close button room to show (mobile: %s)',
+    isMobile => {
+      renderClosable(isMobile, vi.fn())
+
+      const close = screen.getByRole('button', { name: 'Close' })
+      expect(getComputedStyle(close).padding).toBe('0px')
+    }
+  )
+
+  it.each([false, true])(
     'gives assistive technologies nothing but the close button (mobile: %s)',
     isMobile => {
       const skeleton = renderClosable(isMobile, vi.fn())
