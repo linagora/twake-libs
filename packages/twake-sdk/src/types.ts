@@ -4,7 +4,10 @@ export type SdkStatus = 'public' | 'waiting' | 'ready'
 /** Why the SDK asks the host for a token: it has none, or the platform refused its token */
 export type AccessTokenReason = 'init' | 'expired'
 
-/** An access token of the platform that the host got by its own means */
+/**
+ * An access token that the host got by its own means: of the platform for the
+ * platform client, of the SSO for the notifications client
+ */
 export interface HostAccessToken {
   accessToken: string
   /** Scope of the token: a linked-app scope names the container app */
