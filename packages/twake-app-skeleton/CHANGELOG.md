@@ -1,3 +1,10 @@
+# @linagora/twake-app-skeleton [2.2.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-app-skeleton@2.1.0...@linagora/twake-app-skeleton@2.2.0) (2026-12-17)
+
+
+### Features
+
+* **twake-app-skeleton:** Implement chat intent skeleton ([7566b86](https://github.com/linagora/twake-libs/commit/7566b8653192d5c4d624c89f7af619def2ea5d67))
+
 # @linagora/twake-app-skeleton [2.1.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-app-skeleton@2.0.0...@linagora/twake-app-skeleton@2.1.0) (2026-12-14)
 
 

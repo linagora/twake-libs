@@ -1,7 +1,7 @@
 {
   "name": "@linagora/twake-app-skeleton",
   "type": "module",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Loading skeletons of Twake applications, shown by the apps that embed them while they load (the Twake Drive picker and the Twake Mail composer)",
   "author": "Twake",
   "license": "MIT",
