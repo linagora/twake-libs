@@ -8,13 +8,16 @@ import type { AuthStore } from './store.js'
 // TooManyNewTokensError when too many unknown tokens wait for a check.
 export type Authenticate = (accessToken: string) => Promise<Identity | null>
 
-export interface AuthenticatorOptions {
-  provider: IdentityProvider
-  store: AuthStore
+export interface CacheOptions {
   // Checks of tokens never seen before running at once, and waiting in line.
   newTokenChecks?: number
   newTokensWaiting?: number
   now?: () => number
+}
+
+export interface AuthenticatorOptions extends CacheOptions {
+  provider: IdentityProvider
+  store: AuthStore
 }
 
 const CACHE_TTL_MS = 60_000
@@ -51,20 +54,23 @@ function sha256(value: string): string {
   return createHash('sha256').update(value).digest('base64url')
 }
 
-export function createAuthenticator(
-  options: AuthenticatorOptions
-): Authenticate {
+// Wraps a token check with the cache, the shared checks and the line of new
+// tokens. `check` resolves to null for a token it refuses.
+export function cachedCheck<T extends { expiresAt: Date }>(
+  check: (accessToken: string) => Promise<T | null>,
+  options: CacheOptions
+): (accessToken: string) => Promise<T | null> {
   const now = options.now ?? Date.now
   // An entry outlives its 60 seconds until the token expires, so a token
   // checked before is told apart from one never seen.
-  const cache = new Map<string, { identity: Identity; until: number }>()
+  const cache = new Map<string, { value: T; until: number }>()
   // Anyone can send made-up tokens, each one a call to the provider. Tokens
   // seen before skip the line; a refreshed token is a new one and waits.
   const newToken = gate(
     options.newTokenChecks ?? 10,
     options.newTokensWaiting ?? 100
   )
-  const checking = new Map<string, Promise<Identity | null>>()
+  const checking = new Map<string, Promise<T | null>>()
 
   // Entries are not in expiry order (tokens differ in lifetime), so this scans
   // them all, at most once a minute.
@@ -73,7 +79,7 @@ export function createAuthenticator(
     if (at < nextSweep) return
     nextSweep = at + CACHE_TTL_MS
     for (const [key, entry] of cache) {
-      if (entry.identity.expiresAt.getTime() <= at) cache.delete(key)
+      if (entry.value.expiresAt.getTime() <= at) cache.delete(key)
     }
   }
 
@@ -98,34 +104,47 @@ export function createAuthenticator(
     }
     let entry = cache.get(key)
     if (!entry || entry.until <= at) {
-      const seen =
-        entry !== undefined && entry.identity.expiresAt.getTime() > at
+      const seen = entry !== undefined && entry.value.expiresAt.getTime() > at
       // The requests a page sends at once share one check and one place in line.
-      let check = checking.get(key)
-      if (!check) {
-        const identify = (): Promise<Identity | null> =>
-          options.provider.identify(accessToken)
-        check = (seen ? identify() : newToken(identify)).finally(() =>
+      let running = checking.get(key)
+      if (!running) {
+        const checkToken = (): Promise<T | null> => check(accessToken)
+        running = (seen ? checkToken() : newToken(checkToken)).finally(() =>
           checking.delete(key)
         )
-        checking.set(key, check)
+        checking.set(key, running)
       }
-      const identity = await check
+      const value = await running
       // Kept until the provider answers, so a request alongside this one, or
       // after a provider failure, still counts the token as seen.
       cache.delete(key)
-      if (!identity) {
+      if (!value) {
         refuse(key, at)
         return null
       }
       evictExpired(at)
       entry = {
-        identity,
-        until: Math.min(identity.expiresAt.getTime(), at + CACHE_TTL_MS)
+        value,
+        until: Math.min(value.expiresAt.getTime(), at + CACHE_TTL_MS)
       }
       cache.set(key, entry)
     }
-    if (await options.store.isRevoked(entry.identity.sessionId)) return null
-    return entry.identity
+    return entry.value
+  }
+}
+
+export function createAuthenticator(
+  options: AuthenticatorOptions
+): Authenticate {
+  const identify = cachedCheck(
+    accessToken => options.provider.identify(accessToken),
+    options
+  )
+  return async accessToken => {
+    const identity = await identify(accessToken)
+    if (!identity || (await options.store.isRevoked(identity.sessionId))) {
+      return null
+    }
+    return identity
   }
 }
