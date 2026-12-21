@@ -116,7 +116,7 @@ export const isOnRedirectUri = (): boolean => {
   )
 }
 
-export async function discover(): Promise<client.Configuration> {
+async function requestDiscovery(): Promise<client.Configuration> {
   const { ssoUrl, clientId } = getAuthConfig()
   const issuer = new URL(ssoUrl)
   return await client.discovery(
@@ -135,6 +135,16 @@ export async function discover(): Promise<client.Configuration> {
         })
     }
   )
+}
+
+// A computer that wakes up finds the request sent before its sleep past its
+// timeout, while the SSO answers a new one
+export async function discover(): Promise<client.Configuration> {
+  try {
+    return await requestDiscovery()
+  } catch {
+    return await requestDiscovery()
+  }
 }
 
 export const isFramed = (): boolean => {
@@ -239,11 +249,7 @@ export async function exchangeCode(
   return { tokenSet, userinfo }
 }
 
-/**
- * Sends the user to the SSO, which sends them back to the redirect URI where
- * completeLogin finishes the sign-in. Framed, the SSO shows nothing.
- */
-export async function startLogin(): Promise<void> {
+async function redirectToSso(): Promise<void> {
   const silent = isFramed()
   const { url: authorizationUrl, codeVerifier, state } = await authorize(silent)
   const redirectState: RedirectState = {
@@ -256,6 +262,20 @@ export async function startLogin(): Promise<void> {
   sessionStorage.setItem(REDIRECT_STATE_KEY, JSON.stringify(redirectState))
   if (silent) window.location.replace(authorizationUrl)
   else window.location.assign(authorizationUrl)
+}
+
+let pendingLogin: Promise<void> | null = null
+
+/**
+ * Sends the user to the SSO, which sends them back to the redirect URI where
+ * completeLogin finishes the sign-in. Framed, the SSO shows nothing. Calls
+ * made meanwhile share the same sign-in.
+ */
+export function startLogin(): Promise<void> {
+  pendingLogin ??= redirectToSso().finally(() => {
+    pendingLogin = null
+  })
+  return pendingLogin
 }
 
 /**
