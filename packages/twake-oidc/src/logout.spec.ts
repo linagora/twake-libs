@@ -131,7 +131,7 @@ describe('OIDC Session & Logout', () => {
       const consoleErrorSpy = vi
         .spyOn(console, 'error')
         .mockImplementation(() => {})
-      vi.mocked(client.discovery).mockRejectedValueOnce(
+      vi.mocked(client.discovery).mockRejectedValue(
         new TypeError('NetworkError when attempting to fetch resource')
       )
 
@@ -147,6 +147,20 @@ describe('OIDC Session & Logout', () => {
       expect(assignMock).toHaveBeenCalledWith('/')
 
       consoleErrorSpy.mockRestore()
+    })
+
+    it('still ends the session on the SSO when only the first discovery fails', async () => {
+      vi.mocked(client.discovery).mockRejectedValueOnce(
+        new TypeError('NetworkError when attempting to fetch resource')
+      )
+      setTokenSet({ access_token: 'active-token' })
+
+      await logOut()
+
+      expect(getAccessToken()).toBeUndefined()
+      expect(assignMock).toHaveBeenCalledWith(
+        'https://sso:5554/logout?post_logout_redirect_uri=http%3A%2F%2Flocalhost%3A8099'
+      )
     })
   })
 })

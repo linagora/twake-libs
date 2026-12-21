@@ -251,3 +251,91 @@ describe('sign-in in a frame', () => {
     expect(client.authorizationCodeGrant).toHaveBeenCalled()
   })
 })
+
+describe('sign-in when the discovery fails', () => {
+  const aborted = (): Error =>
+    new DOMException('The operation was aborted due to timeout', 'TimeoutError')
+  const authorizationUrlOf = (state: string): URL =>
+    new URL(`https://sso.example.com/auth?state=${state}`)
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(client.discovery)
+      .mockReset()
+      .mockResolvedValue({} as never)
+    vi.mocked(client.randomState).mockReset().mockReturnValue('state')
+    vi.mocked(client.buildAuthorizationUrl)
+      .mockReset()
+      .mockReturnValue(new URL('https://sso.example.com/auth'))
+    clearTokenSet()
+  })
+
+  it('asks the discovery once more and still goes to the SSO', async () => {
+    const { assign } = setUpBrowser('https://app.example.com/contacts')
+    vi.mocked(client.discovery).mockRejectedValueOnce(aborted())
+
+    await startLogin()
+
+    expect(client.discovery).toHaveBeenCalledTimes(2)
+    expect(assign).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects with the error when the discovery fails twice, with no third request', async () => {
+    const { assign } = setUpBrowser('https://app.example.com/contacts')
+    const failure = aborted()
+    vi.mocked(client.discovery).mockRejectedValue(failure)
+
+    await expect(startLogin()).rejects.toBe(failure)
+
+    expect(client.discovery).toHaveBeenCalledTimes(2)
+    expect(assign).not.toHaveBeenCalled()
+  })
+
+  it('navigates once when two sign-ins start together, to the URL whose state is saved', async () => {
+    const { assign } = setUpBrowser('https://app.example.com/contacts')
+    let count = 0
+    vi.mocked(client.randomState).mockImplementation(() => `state${++count}`)
+    vi.mocked(client.buildAuthorizationUrl).mockImplementation(
+      (_configuration, parameters) =>
+        authorizationUrlOf(new URLSearchParams(parameters).get('state') ?? '')
+    )
+    vi.mocked(client.discovery).mockRejectedValueOnce(aborted())
+
+    await expect(Promise.all([startLogin(), startLogin()])).resolves.toEqual([
+      undefined,
+      undefined
+    ])
+
+    expect(assign).toHaveBeenCalledTimes(1)
+    const navigated = (assign.mock.calls[0][0] as URL).searchParams.get('state')
+    const saved = JSON.parse(
+      sessionStorage.getItem('redirectState') ?? 'null'
+    ) as { state: string }
+    expect(saved.state).toBe(navigated)
+  })
+
+  it('tries again on a later call after a sign-in that failed', async () => {
+    const { assign } = setUpBrowser('https://app.example.com/contacts')
+    vi.mocked(client.discovery).mockRejectedValue(aborted())
+    await expect(startLogin()).rejects.toThrow()
+
+    vi.mocked(client.discovery).mockResolvedValue({} as never)
+    await startLogin()
+
+    expect(assign).toHaveBeenCalledTimes(1)
+  })
+
+  it('finishes a sign-in after one failed discovery, spending the code once', async () => {
+    setUpBrowser('https://app.example.com/contacts')
+    await startLogin()
+    window.location.href = 'https://app.example.com/callback?code=c&state=state'
+    vi.mocked(client.discovery).mockClear()
+    vi.mocked(client.discovery).mockRejectedValueOnce(aborted())
+
+    const result = await completeLogin()
+
+    expect(result?.userinfo).toEqual({ sub: 'alice' })
+    expect(client.discovery).toHaveBeenCalledTimes(2)
+    expect(client.authorizationCodeGrant).toHaveBeenCalledTimes(1)
+  })
+})
