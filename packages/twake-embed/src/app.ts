@@ -17,6 +17,7 @@
 import { guardLinks } from './links.js'
 import {
   badgesMessage,
+  callMessage,
   metadataMessage,
   notificationCloseMessage,
   notificationMessage,
@@ -31,6 +32,7 @@ import {
   uploadDoneMessage,
   type AppMessage,
   type Badge,
+  type CallNumber,
   type Metadata,
   type OverlayRegion
 } from './messages.js'
@@ -144,6 +146,11 @@ export interface TwakeSpaceConnection {
    * over its page. TwakeSpace opens the rooms of its Meet only.
    */
   openPip: (url: string) => void
+  /**
+   * The user clicked call on a contact: asks Twake Phone, when it is the
+   * host, to call one of its numbers. Any other host drops it.
+   */
+  requestCall: (name: string, numbers: readonly CallNumber[]) => void
   /**
    * Stores the files TwakeSpace sends for one of the app's resources, from
    * now on: TwakeSpace hears whether the promise resolved. The returned
@@ -378,6 +385,9 @@ export function connectToTwakeSpace(
     },
     openPip: (url): void => {
       post(pipMessage(url))
+    },
+    requestCall: (name, numbers): void => {
+      post(callMessage(name, numbers))
     },
     onUpload: (handler): (() => void) => {
       uploader = handler

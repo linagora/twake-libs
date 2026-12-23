@@ -127,6 +127,18 @@ only, and drops anything else:
 space?.openPip(meetingUrl)
 ```
 
+The phone call: Contacts, framed by Twake Phone, asks it to call a contact on
+the user's click, with the numbers the contact has. A call can start on this
+message alone, so Twake Phone takes it from the Contacts origin of its
+deployment only. TwakeSpace drops it:
+
+```ts
+space?.requestCall('Alice Martin', [
+  { kind: 'extension', value: '102' },
+  { kind: 'public', value: '+33123456789' }
+])
+```
+
 The overlay: TwakeSpace frames `<app url>/embed/overlay.html`, an empty page
 of the app's origin, next to the app's frame and named after it. The app
 renders its dialogs and docked windows into it with `@linagora/twake-mui`
