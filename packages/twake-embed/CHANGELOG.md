@@ -1,3 +1,10 @@
+# @linagora/twake-embed [3.9.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-embed@3.8.0...@linagora/twake-embed@3.9.0) (2026-12-23)
+
+
+### Features
+
+* **twake-embed:** Let a framed app ask its host to call a contact ([9429e10](https://github.com/linagora/twake-libs/commit/9429e10833b59db7db0b6ac559740b3a5e8a430b))
+
 # @linagora/twake-embed [3.8.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-embed@3.7.1...@linagora/twake-embed@3.8.0) (2026-12-08)
 
 
