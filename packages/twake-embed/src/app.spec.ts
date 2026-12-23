@@ -103,6 +103,7 @@ describe('connectToTwakeSpace', () => {
     space.reportOverlayRegion('full')
     space.fillPage(true)
     space.openPip('https://meet.test/abc-defg-hij')
+    space.requestCall('Alice', [{ kind: 'extension', value: '102' }])
     expect(posted(parent)).toEqual([])
     expect(space.hostOrigin()).toBeNull()
 
@@ -112,6 +113,7 @@ describe('connectToTwakeSpace', () => {
     space.reportOverlayRegion('full')
     space.fillPage(true)
     space.openPip('https://meet.test/abc-defg-hij')
+    space.requestCall('Alice', [{ kind: 'extension', value: '102' }])
     expect(posted(parent)).toEqual([
       [{ type: 'twake-embed:login-required' }, 'https://another-space.test'],
       [
@@ -124,6 +126,14 @@ describe('connectToTwakeSpace', () => {
       ],
       [
         { type: 'twake-embed:pip', url: 'https://meet.test/abc-defg-hij' },
+        'https://another-space.test'
+      ],
+      [
+        {
+          type: 'twake-embed:call',
+          name: 'Alice',
+          numbers: [{ kind: 'extension', value: '102' }]
+        },
         'https://another-space.test'
       ]
     ])

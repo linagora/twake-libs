@@ -17,3 +17,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-11
 - Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
 - Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.
+
+## 2026-12-23, [Architecture] A framed app asks its host to call a contact
+
+- Decision: `twake-embed:call { name, numbers }` goes from the app to its host. Each number has a `kind`, `extension` or `public`, and its value as the contact holds it. The host picks the number and checks it, and takes the message only from the origins it trusts with calls.
+- Decided by: Khaled FERJANI, in [ADR 081](https://github.com/linagora/twake-adr/pull/18).
+- Why: Twake Phone frames the contacts, and a call starts on the message alone. Being allowed to frame or be framed is not enough to make someone's phone call.
+- Scope: @linagora/twake-embed; Contacts sends it, Twake Phone reads it, TwakeSpace drops it.

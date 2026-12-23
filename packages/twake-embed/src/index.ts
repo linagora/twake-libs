@@ -7,6 +7,7 @@ export {
 } from './app.js'
 export {
   BADGES_MESSAGE,
+  CALL_MESSAGE,
   FILL_PAGE_MESSAGE,
   HELLO_MESSAGE,
   LOAD_MESSAGE,
@@ -23,6 +24,7 @@ export {
   UPLOAD_DONE_MESSAGE,
   UPLOAD_MESSAGE,
   badgesMessage,
+  callMessage,
   fillPageMessage,
   helloMessage,
   loadMessage,
@@ -34,6 +36,7 @@ export {
   overlayRegionMessage,
   parseAppMessage,
   parseBadges,
+  parseCallNumbers,
   parseFiles,
   parseHostMessage,
   parseMetadata,
@@ -48,6 +51,8 @@ export {
   type AppMessage,
   type Badge,
   type BadgesMessage,
+  type CallMessage,
+  type CallNumber,
   type FillPageMessage,
   type HelloMessage,
   type HostMessage,

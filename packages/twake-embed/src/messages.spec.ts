@@ -91,6 +91,45 @@ describe('parseAppMessage', () => {
     ).toBeNull()
   })
 
+  it('reads a contact to call, its numbers in the order given', () => {
+    const call = {
+      type: 'twake-embed:call',
+      name: 'Alice Martin',
+      numbers: [
+        { kind: 'extension', value: '102' },
+        { kind: 'public', value: '+33123456789' }
+      ]
+    }
+    expect(parseAppMessage(call)).toEqual(call)
+    expect(parseAppMessage({ ...call, name: '' })).toEqual({
+      ...call,
+      name: ''
+    })
+  })
+
+  it('refuses a call without a number, or that does not fit', () => {
+    const number = { kind: 'public', value: '+33123456789' }
+    const refused = (name: unknown, numbers: unknown): void => {
+      expect(
+        parseAppMessage({ type: 'twake-embed:call', name, numbers })
+      ).toBeNull()
+    }
+    refused(undefined, [number])
+    refused(42, [number])
+    refused('a'.repeat(257), [number])
+    refused('Alice', undefined)
+    refused('Alice', [])
+    refused('Alice', [number, null])
+    refused('Alice', [{ kind: 'fax', value: '102' }])
+    refused('Alice', [{ kind: 'extension', value: '' }])
+    refused('Alice', [{ kind: 'extension', value: 102 }])
+    refused('Alice', [{ kind: 'public', value: '1'.repeat(65) }])
+    refused(
+      'Alice',
+      Array.from({ length: 33 }, () => number)
+    )
+  })
+
   it('reads the counts of the app for its resources', () => {
     const badges = [
       { resourceId: 'mbx-1', count: 3 },

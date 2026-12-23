@@ -19,6 +19,7 @@ export const PIP_MESSAGE = 'twake-embed:pip'
 export const UPLOAD_MESSAGE = 'twake-embed:upload'
 export const UPLOAD_DONE_MESSAGE = 'twake-embed:upload-done'
 export const SCROLL_MESSAGE = 'twake-embed:scroll'
+export const CALL_MESSAGE = 'twake-embed:call'
 
 /**
  * The URL of the frame changed. `replace` is true when the app replaced its
@@ -146,6 +147,24 @@ export interface PipMessage {
   url: string
 }
 
+/** A number of a contact: an internal extension (102), or a public number */
+export interface CallNumber {
+  kind: 'extension' | 'public'
+  value: string
+}
+
+/**
+ * The user clicked call on a contact: the host, Twake Phone, calls one of its
+ * numbers. A call can start on this message alone, so the host takes it from
+ * the origins it trusts with calls only, not from every app it frames. The
+ * values are as the contact holds them: the host reads the number.
+ */
+export interface CallMessage {
+  type: typeof CALL_MESSAGE
+  name: string
+  numbers: readonly CallNumber[]
+}
+
 /**
  * Whether the files of the upload `id` were stored: the answer to
  * `twake-embed:upload`. An app with no upload answers false at once.
@@ -203,6 +222,7 @@ export type AppMessage =
   | NotificationMessage
   | NotificationCloseMessage
   | PipMessage
+  | CallMessage
   | UploadDoneMessage
 
 /** From TwakeSpace to the app */
@@ -280,6 +300,13 @@ export function notificationCloseMessage(
 
 export function pipMessage(url: string): PipMessage {
   return { type: PIP_MESSAGE, url }
+}
+
+export function callMessage(
+  name: string,
+  numbers: readonly CallNumber[]
+): CallMessage {
+  return { type: CALL_MESSAGE, name, numbers }
 }
 
 export function loadMessage(resourceId: string, path: string): LoadMessage {
@@ -471,6 +498,31 @@ export function parsePipUrl(value: unknown): string | null {
   }
 }
 
+const MAX_NUMBERS = 32
+const MAX_NUMBER_LENGTH = 64
+
+function toCallNumber(value: unknown): CallNumber | null {
+  if (!isRecord(value)) return null
+  const { kind, value: number } = value
+  if (kind !== 'extension' && kind !== 'public') return null
+  return isText(number, MAX_NUMBER_LENGTH) && number !== ''
+    ? { kind, value: number }
+    : null
+}
+
+/** The numbers of a contact, bounded: from 1 to 32, of at most 64 characters */
+export function parseCallNumbers(value: unknown): CallNumber[] | null {
+  if (!Array.isArray(value)) return null
+  if (value.length === 0 || value.length > MAX_NUMBERS) return null
+  const numbers: CallNumber[] = []
+  for (const item of value) {
+    const number = toCallNumber(item)
+    if (number === null) return null
+    numbers.push(number)
+  }
+  return numbers
+}
+
 function isResourceAndPath(
   data: Record<string, unknown>
 ): data is Record<string, unknown> & { resourceId: string; path: string } {
@@ -531,6 +583,12 @@ export function parseAppMessage(data: unknown): AppMessage | null {
     case PIP_MESSAGE: {
       const url = parsePipUrl(data.url)
       return url === null ? null : pipMessage(url)
+    }
+    case CALL_MESSAGE: {
+      const numbers = parseCallNumbers(data.numbers)
+      return isText(data.name, MAX_TITLE_LENGTH) && numbers !== null
+        ? callMessage(data.name, numbers)
+        : null
     }
     case UPLOAD_DONE_MESSAGE:
       return isTag(data.id) && typeof data.ok === 'boolean'
