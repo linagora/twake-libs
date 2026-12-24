@@ -24,3 +24,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-11
 - Why: jsdom 31 drops the selector and style engines of jsdom 26 (nwsapi, cssstyle), which made the `getByRole` queries of Testing Library slow on the larger suites. On the small suites of this package the run time does not change, so the gain here is alignment with the apps.
 - Scope: the tests of the package; no published code changes. Applied to the seven jsdom packages of the monorepo at once.
+
+## 2026-12-24, [Product] The calls of Twake Phone show in every app
+
+- Decision: with the `phone` prop, the bar frames the call page of Twake Phone, which holds the line and draws the call window over the app. A call is answered by a click in that window, never by a message of the app. Leaving the app ends the call, and the browser asks before. For this version.
+- Decided by: Crash-- (CTO), 2026-12-24. The details (where the window starts, that it stays under the bar, the warning being the one of the browser): default choice made while implementing, not yet confirmed by Quentin Valmori.
+- Why: the person's calls follow them in every Twake app, and the app never gets the microphone, the SIP password nor a way to pick up a call.
+- Scope: `TwakeBar` (`phone` prop, off without it), `PhoneCalls`, `phone.ts`. The call page and what it says are in [linagora/twake-phone](https://github.com/linagora/twake-phone) (`apps/web/src/barCalls.tsx`).

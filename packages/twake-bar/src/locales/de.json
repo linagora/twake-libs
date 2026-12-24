@@ -10,6 +10,7 @@
     "storage": "Speicher",
     "gbAvailable": "GB verfügbar",
     "emailDomainNotActive": "E-Mail nicht aktiv",
-    "logOut": "Abmelden"
+    "logOut": "Abmelden",
+    "phoneCalls": "Anrufe"
   }
 }

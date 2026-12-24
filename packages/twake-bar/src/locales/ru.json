@@ -10,6 +10,7 @@
     "storage": "Хранилище",
     "gbAvailable": "ГБ доступно",
     "emailDomainNotActive": "Электронная почта неактивна",
-    "logOut": "Выйти"
+    "logOut": "Выйти",
+    "phoneCalls": "Звонки"
   }
 }
