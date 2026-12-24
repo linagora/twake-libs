@@ -1,3 +1,10 @@
+# @linagora/twake-embed [3.10.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-embed@3.9.0...@linagora/twake-embed@3.10.0) (2026-12-24)
+
+
+### Features
+
+* **twake-embed:** Let a host ask a framed app who has a number ([5fac210](https://github.com/linagora/twake-libs/commit/5fac210ddb2018aac0cfee0b1812a24389acf61a))
+
 # @linagora/twake-embed [3.9.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-embed@3.8.0...@linagora/twake-embed@3.9.0) (2026-12-23)
 
 
