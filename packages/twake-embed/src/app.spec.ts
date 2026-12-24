@@ -307,6 +307,107 @@ describe('connectToTwakeSpace', () => {
     ])
   })
 
+  describe('onLookup', () => {
+    const ask = (parent: Window, id: string, origin = HOST): void => {
+      fromHost(
+        parent,
+        { type: 'twake-embed:lookup', id, number: '+33123456789' },
+        origin
+      )
+    }
+    const answer = (id: string, name: string | null): unknown[] => [
+      { type: 'twake-embed:lookup-done', id, name },
+      HOST
+    ]
+
+    it('names the number the host asks about, null when it cannot', async () => {
+      const parent = fakeParent()
+      space = connect(parent, '/embed/projects/p1', [HOST])
+      if (!space) throw new Error('not connected')
+
+      const find = vi
+        .fn<(number: string) => Promise<string | null>>()
+        .mockResolvedValueOnce('Alice Martin')
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce('')
+        .mockResolvedValueOnce('a'.repeat(300))
+        .mockRejectedValueOnce(new Error('offline'))
+        .mockImplementationOnce(() => {
+          throw new Error('not ready')
+        })
+      space.onLookup(find)
+      for (const id of ['l2', 'l3', 'l4', 'l5', 'l6', 'l7']) ask(parent, id)
+      await vi.waitFor(() => {
+        expect(posted(parent)).toHaveLength(6)
+      })
+      expect(posted(parent)).toEqual(
+        expect.arrayContaining([
+          answer('l2', 'Alice Martin'),
+          answer('l3', null),
+          answer('l4', null),
+          answer('l5', 'a'.repeat(256)),
+          answer('l6', null),
+          answer('l7', null)
+        ])
+      )
+      expect(find).toHaveBeenCalledWith('+33123456789')
+    })
+
+    it('answers what was asked before the app could look, and between two handlers', async () => {
+      const parent = fakeParent()
+      space = connect(parent, '/embed/projects/p1', [HOST])
+      if (!space) throw new Error('not connected')
+
+      ask(parent, 'l1')
+      expect(posted(parent)).toEqual([])
+      const stop = space.onLookup(() => Promise.resolve('Alice Martin'))
+      await vi.waitFor(() => {
+        expect(posted(parent)).toEqual([answer('l1', 'Alice Martin')])
+      })
+
+      stop()
+      ask(parent, 'l2')
+      expect(posted(parent)).toHaveLength(1)
+      space.onLookup(() => Promise.resolve('Jean Dupont'))
+      await vi.waitFor(() => {
+        expect(posted(parent).slice(1)).toEqual([answer('l2', 'Jean Dupont')])
+      })
+    })
+
+    it('names nobody when the app did not say which hosts it accepts', () => {
+      const parent = fakeParent()
+      space = connect(parent)
+      if (!space) throw new Error('not connected')
+      const find = vi.fn<(number: string) => Promise<string | null>>()
+      space.onLookup(find)
+
+      ask(parent, 'l1')
+
+      expect(find).not.toHaveBeenCalled()
+      expect(posted(parent)).toEqual([answer('l1', null)])
+    })
+
+    it('never gives the name to another host than the one that asked', async () => {
+      const parent = fakeParent()
+      const other = 'https://other.test'
+      space = connect(parent, '/embed/projects/p1', [HOST, other])
+      if (!space) throw new Error('not connected')
+      let found: (name: string) => void = () => undefined
+      const name = new Promise<string>(resolve => {
+        found = resolve
+      })
+      space.onLookup(() => name)
+
+      ask(parent, 'l1')
+      fromHost(parent, hello, other)
+      found('Alice Martin')
+      await name
+      await Promise.resolve()
+
+      expect(posted(parent)).toEqual([])
+    })
+  })
+
   it('keeps to the hosts given, when some are', () => {
     const parent = fakeParent()
     space = connect(parent, '/embed/projects/p1', [HOST])

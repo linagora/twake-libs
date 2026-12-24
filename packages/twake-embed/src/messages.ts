@@ -20,6 +20,8 @@ export const UPLOAD_MESSAGE = 'twake-embed:upload'
 export const UPLOAD_DONE_MESSAGE = 'twake-embed:upload-done'
 export const SCROLL_MESSAGE = 'twake-embed:scroll'
 export const CALL_MESSAGE = 'twake-embed:call'
+export const LOOKUP_MESSAGE = 'twake-embed:lookup'
+export const LOOKUP_DONE_MESSAGE = 'twake-embed:lookup-done'
 
 /**
  * The URL of the frame changed. `replace` is true when the app replaced its
@@ -187,6 +189,27 @@ export interface UploadMessage {
   files: readonly File[]
 }
 
+/**
+ * Who has this number, among the contacts of the user: Twake Phone asks
+ * Contacts for a call from outside the organisation. The number is as the
+ * host shows it: the app reads it.
+ */
+export interface LookupMessage {
+  type: typeof LOOKUP_MESSAGE
+  id: string
+  number: string
+}
+
+/**
+ * The name for the lookup `id`, null when the app knows no single one. A
+ * caller can forge the number they show: the host shows it with the name.
+ */
+export interface LookupDoneMessage {
+  type: typeof LOOKUP_DONE_MESSAGE
+  id: string
+  name: string | null
+}
+
 /** Show another resource, at `path`, in the same frame */
 export interface LoadMessage {
   type: typeof LOAD_MESSAGE
@@ -224,10 +247,11 @@ export type AppMessage =
   | PipMessage
   | CallMessage
   | UploadDoneMessage
+  | LookupDoneMessage
 
 /** From TwakeSpace to the app */
 export type HostMessage =
-  HelloMessage | LoadMessage | NavigateMessage | UploadMessage
+  HelloMessage | LoadMessage | NavigateMessage | UploadMessage | LookupMessage
 
 export interface OverlayBox {
   x: number
@@ -334,6 +358,22 @@ export function uploadMessage(
 
 export function uploadDoneMessage(id: string, ok: boolean): UploadDoneMessage {
   return { type: UPLOAD_DONE_MESSAGE, id, ok }
+}
+
+export function lookupMessage(id: string, number: string): LookupMessage {
+  return { type: LOOKUP_MESSAGE, id, number }
+}
+
+/** The name is cut at the length the host reads; an empty one is no name */
+export function lookupDoneMessage(
+  id: string,
+  name: string | null
+): LookupDoneMessage {
+  return {
+    type: LOOKUP_DONE_MESSAGE,
+    id,
+    name: name?.slice(0, MAX_TITLE_LENGTH) || null
+  }
 }
 
 const MAX_FILES = 100
@@ -594,6 +634,13 @@ export function parseAppMessage(data: unknown): AppMessage | null {
       return isTag(data.id) && typeof data.ok === 'boolean'
         ? uploadDoneMessage(data.id, data.ok)
         : null
+    case LOOKUP_DONE_MESSAGE: {
+      const { id, name } = data
+      if (!isTag(id)) return null
+      return name === null || (isText(name, MAX_TITLE_LENGTH) && name !== '')
+        ? lookupDoneMessage(id, name)
+        : null
+    }
     default:
       return null
   }
@@ -619,6 +666,12 @@ export function parseHostMessage(data: unknown): HostMessage | null {
         ? uploadMessage(data.id, data.resourceId, files)
         : null
     }
+    case LOOKUP_MESSAGE:
+      return isTag(data.id) &&
+        isText(data.number, MAX_NUMBER_LENGTH) &&
+        data.number !== ''
+        ? lookupMessage(data.id, data.number)
+        : null
     default:
       return null
   }

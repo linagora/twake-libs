@@ -339,6 +339,30 @@ describe('parseAppMessage upload-done', () => {
   })
 })
 
+describe('a lookup', () => {
+  it('reads a number to name, bounded', () => {
+    const lookup = { type: 'twake-embed:lookup', id: 'l1', number: '+3312345' }
+    expect(parseHostMessage(lookup)).toEqual(lookup)
+    expect(parseHostMessage({ ...lookup, id: '' })).toBeNull()
+    expect(parseHostMessage({ ...lookup, number: '' })).toBeNull()
+    expect(parseHostMessage({ ...lookup, number: 102 })).toBeNull()
+    expect(parseHostMessage({ ...lookup, number: '1'.repeat(65) })).toBeNull()
+  })
+
+  it('reads its answer, a name or null', () => {
+    const done = { type: 'twake-embed:lookup-done', id: 'l1', name: 'Alice' }
+    expect(parseAppMessage(done)).toEqual(done)
+    expect(parseAppMessage({ ...done, name: null })).toEqual({
+      ...done,
+      name: null
+    })
+    expect(parseAppMessage({ ...done, id: '' })).toBeNull()
+    expect(parseAppMessage({ ...done, name: '' })).toBeNull()
+    expect(parseAppMessage({ ...done, name: undefined })).toBeNull()
+    expect(parseAppMessage({ ...done, name: 'a'.repeat(257) })).toBeNull()
+  })
+})
+
 describe('parseOverlayRegion', () => {
   it('bounds the boxes', () => {
     expect(parseOverlayRegion([{ x: 1, y: 2, width: 3, height: 4 }])).toEqual([

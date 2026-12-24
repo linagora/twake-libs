@@ -23,6 +23,7 @@ import {
   notificationMessage,
   fillPageMessage,
   loginRequiredMessage,
+  lookupDoneMessage,
   overlayRegionMessage,
   parseHostMessage,
   pathMessage,
@@ -33,6 +34,7 @@ import {
   type AppMessage,
   type Badge,
   type CallNumber,
+  type LookupMessage,
   type Metadata,
   type OverlayRegion
 } from './messages.js'
@@ -86,6 +88,9 @@ export type UploadHandler = (
   resourceId: string,
   files: readonly File[]
 ) => Promise<void>
+
+/** The name of the one contact who has `number`, null otherwise */
+export type LookupHandler = (number: string) => Promise<string | null>
 
 export interface TwakeSpaceConnection {
   /** The resource and path of the frame's URL, null off the embed route */
@@ -157,6 +162,13 @@ export interface TwakeSpaceConnection {
    * function stops it; without a handler, every upload is refused.
    */
   onUpload: (handler: UploadHandler) => () => void
+  /**
+   * Names the numbers the host asks about, those asked earlier included. The
+   * returned function stops it: the next questions wait for another handler.
+   * A handler that fails answers null. Without `hostOrigins` every answer is
+   * null: the names of a user's contacts go only to hosts the app lists.
+   */
+  onLookup: (handler: LookupHandler) => () => void
   /**
    * Leaves the history to TwakeSpace, from now on: a push becomes a replace,
    * every change of the URL is reported (the current one first, as a
@@ -234,6 +246,24 @@ export function connectToTwakeSpace(
   const watchers = new Set<() => void>()
 
   let uploader: UploadHandler | null = null
+  let finder: LookupHandler | null = null
+  // Asked while the app boots: a null then would tell the host that nobody
+  // has the number
+  const waitingLookups: { lookup: LookupMessage; asker: string }[] = []
+  const answerLookup = async (
+    find: LookupHandler,
+    { id, number }: LookupMessage,
+    asker: string
+  ): Promise<void> => {
+    let name: string | null = null
+    try {
+      name = await find(number)
+    } catch {
+      // No name: the host keeps the number
+    }
+    // Another host may have greeted the frame meanwhile
+    if (origin === asker) post(lookupDoneMessage(id, name))
+  }
   let handlers: HistoryHandlers | null = null
   let stop: (() => void) | null = null
   let suppressed = 0
@@ -283,6 +313,16 @@ export function connectToTwakeSpace(
           post(uploadDoneMessage(id, false))
         }
       })()
+      return
+    }
+    if (message.type === 'twake-embed:lookup') {
+      if (hostOrigins === undefined) {
+        post(lookupDoneMessage(message.id, null))
+      } else if (finder === null) {
+        waitingLookups.push({ lookup: message, asker: event.origin })
+      } else {
+        void answerLookup(finder, message, event.origin)
+      }
       return
     }
     const { resourceId, path } = message
@@ -395,12 +435,22 @@ export function connectToTwakeSpace(
         if (uploader === handler) uploader = null
       }
     },
+    onLookup: (handler): (() => void) => {
+      finder = handler
+      for (const { lookup, asker } of waitingLookups.splice(0)) {
+        void answerLookup(handler, lookup, asker)
+      }
+      return (): void => {
+        if (finder === handler) finder = null
+      }
+    },
     syncHistory,
     disconnect: (): void => {
       stop?.()
       stopGuard?.()
       for (const unwatch of watchers) unwatch()
       window.removeEventListener('message', onMessage)
+      waitingLookups.length = 0
       origin = null
     }
   }
