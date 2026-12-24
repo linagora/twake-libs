@@ -2,6 +2,8 @@ import { createRemoteJWKSet, jwtVerify } from 'jose'
 import * as client from 'openid-client'
 import { z } from 'zod'
 
+import { discover, type ClientOptions } from './discovery.js'
+
 const organizationRole = z.enum(['owner', 'admin', 'moderator', 'member'])
 export type OrganizationRole = z.infer<typeof organizationRole>
 
@@ -24,10 +26,7 @@ export interface IdentityProvider {
   verifyLogoutToken: (logoutToken: string) => Promise<string>
 }
 
-export interface OidcOptions {
-  issuer: URL
-  clientId: string
-  clientSecret: string
+export interface OidcOptions extends ClientOptions {
   // The `aud` an access token must carry to be accepted here.
   audience: string
 }
@@ -58,18 +57,6 @@ function nameOf(claims: z.infer<typeof userinfoSchema>): string | null {
   return full || claims.name?.trim() || null
 }
 
-// openid-client URL-encodes Basic credentials (RFC 6749 2.3.1), and LemonLDAP
-// before 2.23 does not decode them: "-" would arrive as "%2D". Raw ones work on
-// every version as long as the id and secret hold no "%" or ":".
-function rawClientSecretBasic(clientSecret: string): client.ClientAuth {
-  return (_server, { client_id }, _body, headers) => {
-    headers.set(
-      'authorization',
-      `Basic ${btoa(`${client_id}:${clientSecret}`)}`
-    )
-  }
-}
-
 function hasAudience(
   aud: string | string[] | undefined,
   audience: string
@@ -80,20 +67,7 @@ function hasAudience(
 export async function discoverIdentityProvider(
   options: OidcOptions
 ): Promise<IdentityProvider> {
-  const config = await client.discovery(
-    options.issuer,
-    options.clientId,
-    undefined,
-    rawClientSecretBasic(options.clientSecret),
-    {
-      timeout: 5,
-      // A local stack's LemonLDAP only speaks plain HTTP.
-      execute:
-        options.issuer.protocol === 'http:'
-          ? [client.allowInsecureRequests]
-          : []
-    }
-  )
+  const config = await discover(options)
   const metadata = config.serverMetadata()
   if (!metadata.jwks_uri) {
     throw new Error(`${metadata.issuer} publishes no jwks_uri`)
