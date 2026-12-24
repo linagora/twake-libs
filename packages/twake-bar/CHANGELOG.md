@@ -1,3 +1,10 @@
+# @linagora/twake-bar [1.5.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-bar@1.4.1...@linagora/twake-bar@1.5.0) (2026-12-24)
+
+
+### Features
+
+* **twake-bar:** Show the calls of Twake Phone in the app ([30923bc](https://github.com/linagora/twake-libs/commit/30923bc096e89f1e9b36542f8386fb5bd810b787))
+
 ## @linagora/twake-bar [1.4.1](https://github.com/linagora/twake-libs/compare/@linagora/twake-bar@1.4.0...@linagora/twake-bar@1.4.1) (2026-12-07)
 
 
