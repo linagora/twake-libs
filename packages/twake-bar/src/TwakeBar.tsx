@@ -5,6 +5,7 @@ import { Skeleton, styled, useBreakpoints } from '@linagora/twake-mui'
 import { AppsMenu, FallbackAppsMenu, type BarFallbackApp } from './AppsMenu.js'
 import { BarLeft, type BarApp } from './BarLeft.js'
 import { HelpLink, HelpMenu, type TwakeBarHelpItem } from './HelpLink.js'
+import { PhoneCalls } from './PhoneCalls.js'
 import { useSdkStatus } from './SdkProvider.js'
 import { FallbackUserMenu, UserMenu, type BarFallbackUser } from './UserMenu.js'
 import { useBarLocales } from './useBarLocales.js'
@@ -48,6 +49,12 @@ export interface TwakeBarProps {
    * of the platform behind one "?", a menu when there are several entries
    */
   helpItems?: TwakeBarHelpItem[]
+  /**
+   * The Twake Phone of the deployment (`https://phone.example.org`): the
+   * person's calls ring and go on in this app, in a window over the page.
+   * Without it the bar has no calls
+   */
+  phone?: { url: string }
 }
 
 const Root = styled('header')(({ theme }) => ({
@@ -87,7 +94,8 @@ export const TwakeBar = ({
   slots = {},
   showEmailDomainChip,
   fallback,
-  helpItems
+  helpItems,
+  phone
 }: TwakeBarProps): React.ReactElement => {
   useBarLocales()
   const status = useSdkStatus()
@@ -115,6 +123,7 @@ export const TwakeBar = ({
             onLogOut={onLogOut}
             showEmailDomainChip={showEmailDomainChip}
           />
+          {phone && <PhoneCalls url={phone.url} />}
         </Right>
       )}
       {status === 'public' && fallback && (

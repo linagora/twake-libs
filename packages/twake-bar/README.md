@@ -68,6 +68,7 @@ Each part is optional. With a `fallback`, the account menu always shows, with th
 - `showEmailDomainChip`: warns when the organization has no mail app yet (default `true`)
 - `fallback`: `helpLink`, `apps` and `user` shown off the platform, and `userMenu` to replace the account menu there
 - `helpItems`: the help of the host (`label`, and `href` opened in a new tab or `onClick`), behind the same "?" as the help page of the platform (the `cozy.help.url` flag, else `help_link` of its context, or `fallback.helpLink` off the platform): one entry opens at once, several open a menu ("Help center" first, then the entries of the host). The host shows no help button of its own
+- `phone`: `{ url }`, the Twake Phone of the deployment. Once the person is signed in, their calls ring and go on in the app, in a window over the page that they can drag. The bar frames the call page of Twake Phone, which holds the line: the host gets no microphone and cannot answer a call. Leaving the app ends the call, so the browser asks before. Twake Phone must list the origin of the host in its `BAR_ORIGINS`, and a host with a Content Security Policy allows the origin of Twake Phone in `frame-src`
 
 ### Hooks
 
