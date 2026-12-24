@@ -139,6 +139,16 @@ space?.requestCall('Alice Martin', [
 ])
 ```
 
+The name of a caller: Twake Phone asks Contacts who has a number, and Contacts
+answers with the name of the one contact who has it, or null. Contacts gives
+names only to the hosts it lists in `hostOrigins`: without that option, every
+answer is null. A question asked before the handler is set waits for it, so
+set it once the contacts can be read:
+
+```ts
+const stop = space?.onLookup(number => findNameByNumber(number))
+```
+
 The overlay: TwakeSpace frames `<app url>/embed/overlay.html`, an empty page
 of the app's origin, next to the app's frame and named after it. The app
 renders its dialogs and docked windows into it with `@linagora/twake-mui`
@@ -238,5 +248,10 @@ which then win over its `badges`), and a `twake-embed:pip`
 message a call the app asks TwakeSpace to open in its call window, to check
 against its Meet before it does. `uploadMessage(id, resourceId, files)` sends
 picked files to a frame, which answers with a `twake-embed:upload-done`
-message of the same id. `embedUrl` builds the frame's `src` for a resource at a
-path, and refuses a path that leaves the embed route.
+message of the same id. `lookupMessage(id, number)` asks a frame for the name
+of a number, answered by a `twake-embed:lookup-done` message of the same id.
+Send it once the frame has said `twake-embed:ready`. The answer may never come
+(an app on an older version, or one that names nobody), so show the number
+meanwhile, and keep it next to the name: a caller can forge it. `embedUrl`
+builds the frame's `src` for a resource at a path, and refuses a path that
+leaves the embed route.

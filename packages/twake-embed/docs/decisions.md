@@ -24,3 +24,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Khaled FERJANI, in [ADR 081](https://github.com/linagora/twake-adr/pull/18).
 - Why: Twake Phone frames the contacts, and a call starts on the message alone. Being allowed to frame or be framed is not enough to make someone's phone call.
 - Scope: @linagora/twake-embed; Contacts sends it, Twake Phone reads it, TwakeSpace drops it.
+
+## 2026-12-24, [Architecture] A host asks a framed app who has a number
+
+- Decision: `twake-embed:lookup { id, number }` goes from the host to the app, which answers `twake-embed:lookup-done { id, name }`. The name is null when the app knows no single contact with that number. The app answers with names only when it lists its hosts in `hostOrigins`, and only to the host that asked. A question asked before the app can look waits for it, instead of a null that would mean nobody has the number.
+- Decided by: default choice made while implementing, not yet confirmed by Khaled FERJANI.
+- Why: Twake Phone shows who calls from outside the organisation, and the contacts of a user stay in Contacts. The two apps meet in the browser, so no backend calls another one. The names of a user's contacts are personal data, so being framed is not enough to read them.
+- Scope: @linagora/twake-embed; Twake Phone asks, Contacts answers.
