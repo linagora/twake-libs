@@ -26,7 +26,12 @@ const Frame = styled('iframe')(({ theme }) => ({
   border: 0,
   borderRadius: 16,
   boxShadow: theme.shadows[8],
-  colorScheme: 'normal'
+  colorScheme: 'normal',
+  // As wide as the page on a small screen, like the window in Twake Phone
+  [theme.breakpoints.down('sm')]: {
+    width: 'calc(100vw - 16px)',
+    right: '8px !important'
+  }
 }))
 
 const viewport = (): { width: number; height: number } => ({
@@ -92,6 +97,14 @@ export const PhoneCalls = ({ url }: { url: string }): React.ReactNode => {
   }, [busy])
 
   if (!page) return null
+  const shown = Math.min(height, Math.max(viewport().height - 8, 0))
+  // The window grows after it was placed, with the keypad for one
+  const { right, bottom } = movedBy(
+    place,
+    { dx: 0, dy: 0 },
+    { width: PHONE_WINDOW_WIDTH, height: shown },
+    viewport()
+  )
   return createPortal(
     <Frame
       ref={frame}
@@ -100,9 +113,9 @@ export const PhoneCalls = ({ url }: { url: string }): React.ReactNode => {
       allow="microphone; autoplay"
       data-testid="twake-bar-phone"
       style={{
-        right: place.right,
-        bottom: place.bottom,
-        height: Math.min(height, Math.max(viewport().height - 8, 0)),
+        right,
+        bottom,
+        height: shown,
         visibility: height > 0 ? 'visible' : 'hidden'
       }}
     />,

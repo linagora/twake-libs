@@ -82,6 +82,19 @@ describe('the calls of Twake Phone in the bar', () => {
     ])
   })
 
+  it('keeps the window under the bar when it grows, and returns to its place after', () => {
+    renderBar()
+    const grow = (height: number): void =>
+      hear({ type: 'twake-phone:window', v: 1, height })
+    hear({ type: 'twake-phone:move', v: 1, dx: 0, dy: -300 })
+    grow(300)
+    expect(frame()!.style.bottom).toBe('324px')
+    grow(500)
+    expect(frame()!.style.bottom).toBe(`${window.innerHeight - 48 - 500}px`)
+    grow(300)
+    expect(frame()!.style.bottom).toBe('324px')
+  })
+
   it('listens to the frame only, at the origin of Twake Phone', () => {
     renderBar()
     hear(
