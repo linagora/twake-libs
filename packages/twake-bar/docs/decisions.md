@@ -31,3 +31,10 @@ Categories: UX, UI, Product, Architecture, Infra, Tech.
 - Decided by: Crash-- (CTO), 2026-12-24. The details (where the window starts, that it stays under the bar, the warning being the one of the browser): default choice made while implementing, not yet confirmed by Quentin Valmori.
 - Why: the person's calls follow them in every Twake app, and the app never gets the microphone, the SIP password nor a way to pick up a call.
 - Scope: `TwakeBar` (`phone` prop, off without it), `PhoneCalls`, `phone.ts`. The call page and what it says are in [linagora/twake-phone](https://github.com/linagora/twake-phone) (`apps/web/src/barCalls.tsx`).
+
+## 2026-12-25, [UI] The call window is as wide as a small screen
+
+- Decision: below the `sm` width, the call window is as wide as the page, 8px from each side, and moves up and down only. A window that grows stays under the bar, and returns to its place when it shrinks.
+- Decided by: default choice made while implementing, not yet confirmed by Quentin Valmori.
+- Why: a window of a fixed width went over the left side of a screen of 360px. Twake Phone gives its own call window this width on a small screen.
+- Scope: `PhoneCalls`.
