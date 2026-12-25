@@ -1,3 +1,10 @@
+## @linagora/twake-bar [1.5.1](https://github.com/linagora/twake-libs/compare/@linagora/twake-bar@1.5.0...@linagora/twake-bar@1.5.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **twake-bar:** Keep the call window inside a small screen ([e769bd5](https://github.com/linagora/twake-libs/commit/e769bd5fc4d809f4347134e10961c2b5ea492b4b))
+
 # @linagora/twake-bar [1.5.0](https://github.com/linagora/twake-libs/compare/@linagora/twake-bar@1.4.1...@linagora/twake-bar@1.5.0) (2026-12-24)
 
 
