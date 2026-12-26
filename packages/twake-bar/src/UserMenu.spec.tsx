@@ -40,6 +40,17 @@ describe('UserMenu', () => {
     )
   })
 
+  it('marks the picture of the account as decorative, in the bar and in the menu', async () => {
+    renderWithSdk(<UserMenu onLogOut={vi.fn()} />, makeSdk())
+
+    const menu = await openMenu()
+
+    const button = screen.getByTestId('twake-bar-user-button')
+    expect(button).toHaveAccessibleName('Account')
+    expect(button.querySelector('img')).toHaveAttribute('alt', '')
+    expect(menu.querySelector('img')).toHaveAttribute('alt', '')
+  })
+
   it('hides the settings links when the settings app is not installed', async () => {
     renderWithSdk(<UserMenu onLogOut={vi.fn()} />, makeSdk())
 
