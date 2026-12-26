@@ -158,7 +158,7 @@ const UserMenuContent = ({
   return (
     <Content data-testid="twake-bar-user-menu">
       <Identity>
-        <Avatar size={32} src={avatarURL(sdk)} />
+        <Avatar size={32} src={avatarURL(sdk)} alt="" />
         <Typography variant="h4" noWrap>
           {instance?.public_name}
         </Typography>
@@ -228,7 +228,7 @@ export const UserMenu = ({
     <BarMenu
       label={t('twakeBar.userMenu')}
       disabled={!data}
-      trigger={<Avatar size={isMobile ? 24 : 32} src={avatarURL(sdk)} />}
+      trigger={<Avatar size={isMobile ? 24 : 32} src={avatarURL(sdk)} alt="" />}
       data-testid="twake-bar-user-button"
     >
       {close =>
