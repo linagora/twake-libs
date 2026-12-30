@@ -16,6 +16,7 @@ twake-libs/
 │   ├── twake-node-telemetry/ # Logs and Sentry for Node backends
 │   ├── twake-oidc/         # SSO sign-in and session
 │   ├── twake-react-new-version/ # "New version available" dialog
+│   ├── twake-rsbuild-config/ # Rsbuild configuration of the Twake apps
 │   ├── twake-utils/        # Shared utils
 │   └── ...                 # Other packages (to be added)
 ├── package.json            # Root workspace config
