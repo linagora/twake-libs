@@ -134,14 +134,17 @@ const BUTTON_SX = {
 
 const CLOSE_SX = { ...BUTTON_SX, width: 32, height: 32 } as const
 
-// The close button once it works: the same place, in the colour of an action
-const CLOSE_BUTTON_SX = { width: 32, height: 32, flexShrink: 0 } as const
+// The close button once it works: the same place, in the colour of an action.
+// No padding: the 16px of the large icon buttons of twake-mui would leave its
+// icon no room
+const CLOSE_BUTTON_SX = { width: 32, height: 32, flexShrink: 0, p: 0 } as const
 
 const CLOSE_BUTTON_MOBILE_SX = {
   width: 40,
   height: 40,
   flexShrink: 1,
-  minWidth: 0
+  minWidth: 0,
+  p: 0
 } as const
 
 // On a narrow phone (320px) the buttons of the top bar shrink to fit
