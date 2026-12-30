@@ -1,0 +1,51 @@
+{
+  "name": "@linagora/twake-rsbuild-config",
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Rsbuild configuration shared by the Twake applications",
+  "author": "Twake",
+  "license": "MIT",
+  "engines": {
+    "node": "24.x"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/linagora/twake-libs.git",
+    "directory": "packages/twake-rsbuild-config"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "tsc -p tsconfig.build.json --watch",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@rsbuild/plugin-react": "^2.1.1"
+  },
+  "peerDependencies": {
+    "@rsbuild/core": "^2.4.0"
+  },
+  "devDependencies": {
+    "@rsbuild/core": "^2.4.0",
+    "cozy-tsconfig": "^2.0.0",
+    "vitest": "5.0.1"
+  }
+}
