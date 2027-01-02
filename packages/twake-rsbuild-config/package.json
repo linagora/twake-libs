@@ -1,7 +1,7 @@
 {
   "name": "@linagora/twake-rsbuild-config",
   "type": "module",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Rsbuild configuration shared by the Twake applications",
   "author": "Twake",
   "license": "MIT",
