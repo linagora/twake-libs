@@ -75,6 +75,29 @@ const intents = new Intents({ client: sdk })
 
 Tokens stay in memory: a reload exchanges the id token again.
 
+## Notifications
+
+`createNotificationsClient` talks to the notifications service of ADR 077 with the access token of the host app, which the service accepts. It is separate from the platform client: the service is not the user's instance.
+
+```ts
+import { createNotificationsClient } from '@linagora/twake-sdk'
+
+const notifications = createNotificationsClient({
+  url: 'https://notifications.example.com/api',
+  getAccessToken: async () => ({ accessToken: await sso.accessToken() })
+})
+
+const { items, next_cursor } = await notifications.list({ read: false })
+await notifications.markRead(items[0].id)
+const close = notifications.subscribe(event => {
+  // unread_count, notification.created, notification.updated, reconnected
+})
+```
+
+A refused token is asked again once, with the reason `expired`. The stream is read with `fetch`, so the token goes in a header, and it reopens on its own with a growing delay; `reconnected` asks the reader to refetch what it shows.
+
+`createMemoryNotifications` gives the same client in memory, on seed data, for stories and tests. Its `push` adds a notification as the service would.
+
 ## Platform requirements
 
 `token_exchange` succeeds when the host requests the `workplaceFqdn` scope, the stack context lists the host's SSO client in `oidc.app_token_exchange`, and the host's container app is installed from the registry.
